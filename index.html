@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Simulatore Casa Sila</title>
+<meta name="description" content="Comprare una casa in Sila da affittare conviene rispetto a un ETF? Simulatore con mutuo, tasse italiane e svizzere, costi e stime d’affitto per zona.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%2322604C%22/%3E%3Cpath d=%22M6 16 16 7l10 9v9H19v-6h-6v6H6z%22 fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: one working column — loan controls left, outcome right; comparison and the add form stacked below. */
+:root {
+  --bg: #F2F4F1; --surface: #FFFFFF; --sunk: #E8ECE7; --fg: #17201C; --muted: #54625A; --line: #D3DBD4;
+  --pine: #22604C; --pine-ink: #FFFFFF; --pine-soft: #DAEAE2; --etf: #8C978F;
+  --loss: #A4462A; --loss-soft: #F5E2DA; --gain: #2A774A; --gain-soft: #DCEEE2; --focus: #1E7488;
+  --display: "Bitter", Georgia, "Times New Roman", serif;
+  --body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F1412; --surface: #171E1B; --sunk: #1E2723; --fg: #E3EAE6; --muted: #9AA8A0; --line: #2C3631;
+  --pine: #76C5A4; --pine-ink: #0F1412; --pine-soft: #1D3A2F; --etf: #7D8982;
+  --loss: #E8906C; --loss-soft: #3B231A; --gain: #7BCB9C; --gain-soft: #1B3526; --focus: #72C6D7; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0F1412; --surface: #171E1B; --sunk: #1E2723; --fg: #E3EAE6; --muted: #9AA8A0; --line: #2C3631;
+  --pine: #76C5A4; --pine-ink: #0F1412; --pine-soft: #1D3A2F; --etf: #7D8982;
+  --loss: #E8906C; --loss-soft: #3B231A; --gain: #7BCB9C; --gain-soft: #1B3526; --focus: #72C6D7; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 56px; }
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); }
+h2 { font-size: 1.3rem; }
+p { margin: 0; }
+a { color: var(--pine); }
+.num, td, .kpi b, input[type=number] { font-variant-numeric: tabular-nums; }
+.eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; font-weight: 700; color: var(--muted); }
+header { display: grid; gap: 10px; max-width: 72ch; }
+header .lead { color: var(--muted); }
+[hidden] { display: none !important; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; min-width: 0; }
+.sim { display: grid; grid-template-columns: minmax(270px, 350px) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 820px) { .sim { grid-template-columns: minmax(0, 1fr); } }
+.controls { display: grid; gap: 18px; }
+.field { display: grid; gap: 6px; }
+.field > label, .field > .lbl { font-weight: 600; font-size: .92rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.hint { color: var(--muted); font-size: .82rem; }
+.field .val { font-weight: 700; color: var(--pine); white-space: nowrap; }
+input[type=number], input[type=text], input[type=url], select, textarea {
+  font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; box-sizing: border-box; }
+textarea { min-height: 64px; resize: vertical; }
+input[type=range] { width: 100%; accent-color: var(--pine); margin: 0; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 6px 12px; }
+button:hover { border-color: var(--pine); }
+button.primary { background: var(--pine); color: var(--pine-ink); border-color: var(--pine); font-weight: 700; padding: 9px 16px; }
+button.chip { padding: 4px 10px; font-size: .85rem; border-radius: 999px; }
+button.chip[aria-pressed="true"] { background: var(--pine-soft); border-color: var(--pine); color: var(--fg); font-weight: 700; }
+button.danger { color: var(--loss); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cap-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+details.more { border-top: 1px solid var(--line); padding-top: 14px; }
+details.more summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+details.more .controls { margin-top: 14px; }
+.costs-mini { display: grid; gap: 6px; font-size: .92rem; border-top: 1px solid var(--line); padding-top: 10px; }
+.cm-head { margin: 0; color: var(--muted); font-size: .85rem; }
+.cm-head b { color: var(--fg); }
+.cm-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.cm-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; padding: 4px 0; border-bottom: 1px dotted var(--line); }
+.cm-row { display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; }
+.cm-row input { width: 16px; height: 16px; accent-color: var(--pine); flex: none; margin: 0; }
+.cm-name { flex: 1; min-width: 0; }
+.cm-amt { font-weight: 700; white-space: nowrap; }
+.cm-list li.off .cm-name, .cm-list li.off .cm-amt { color: var(--muted); }
+.cm-list li.off .cm-amt { text-decoration: line-through; font-weight: 400; }
+.cm-edit { font-size: .8rem; padding: 2px 8px; color: var(--muted); }
+.cm-edit[aria-expanded="true"] { color: var(--fg); border-color: var(--pine); }
+.cm-body { grid-column: 1 / -1; display: grid; gap: 6px; padding: 6px 0 4px 24px; }
+.cm-body .hint { margin: 0; }
+.cm-fields { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.cm-fields .field { width: 170px; }
+.cm-fields small { font-weight: 400; color: var(--muted); }
+.cm-foot { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.cm-foot button { font-size: .8rem; padding: 3px 10px; }
+
+.legend-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 22px; margin: 12px 0 0; font-size: .88rem; }
+.legend-list div { display: grid; gap: 2px; align-content: start; }
+.legend-list dt { font-weight: 700; }
+.legend-list dd { margin: 0; color: var(--muted); }
+.warn { font-size: .82rem; color: var(--loss); }
+.own { display: grid; gap: 8px; background: var(--pine-soft); border-radius: 8px; padding: 10px 12px; font-size: .85rem; }
+.own .own-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.own button { font-size: .82rem; padding: 4px 10px; }
+.own p { margin: 0; }
+.read-status { font-size: .85rem; color: var(--fg); background: var(--pine-soft); border-radius: 8px; padding: 6px 10px; }
+.read-status:empty { display: none; }
+.field .own-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.est .hint { font-size: .8rem; }
+.be-wrap { --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; position: relative; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .be-wrap { --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; } }
+:root[data-theme="dark"] .be-wrap { --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; }
+.be-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .85rem; color: var(--muted); }
+.be-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.be-legend { align-items: center; }
+.be-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; padding: 4px 10px; border-radius: 999px; color: var(--fg); }
+.be-toggle[aria-pressed="false"] { color: var(--muted); border-style: dashed; }
+.be-toggle[aria-pressed="false"] .key { opacity: .3; }
+.be-legend .chip { font-size: .8rem; }
+.key { display: inline-block; width: 16px; height: 0; border-top: 2.5px solid currentColor; border-radius: 2px; }
+.be-chart { touch-action: pan-y; }
+.be-chart svg { overflow: visible; }
+.be-tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: .82rem;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); display: grid; gap: 3px; min-width: 190px; z-index: 2; }
+.be-tip .row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.be-tip .row span:first-child { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.be-tip b { font-variant-numeric: tabular-nums; }
+.be-tip .hd { font-weight: 700; }
+table.be { min-width: 1000px; }
+table.bid { min-width: 680px; }
+.bid-controls { max-width: 460px; }
+.bid-controls .cap-row { grid-template-columns: 96px minmax(0, 1fr); }
+.bid-fixed { display: grid; gap: 6px; margin-top: 4px; }
+.ring { display: inline-block; width: 9px; height: 9px; border: 2px solid var(--muted); border-radius: 50%; }
+.bid-verdict { font-size: 1rem; max-width: 80ch; }
+.bid-verdict b { color: var(--pine); }
+td .pill { font-size: .85rem; }
+.tag { display: inline-block; font-size: .72rem; font-weight: 700; color: var(--pine); border: 1px solid var(--pine); border-radius: 999px; padding: 0 6px; margin-left: 4px; white-space: nowrap; }
+.results { display: grid; gap: 18px; min-width: 0; }
+.verdict { border-radius: var(--r); padding: 14px 16px; display: grid; gap: 4px; }
+.verdict.loss { background: var(--loss-soft); }
+.verdict.gain { background: var(--gain-soft); }
+.verdict strong { font-family: var(--display); font-size: 1.15rem; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 560px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { display: grid; gap: 2px; padding: 10px 12px; background: var(--sunk); border-radius: 8px; align-content: start; }
+.kpi span { font-size: .78rem; color: var(--muted); }
+.kpi b { font-size: 1.15rem; }
+.chart svg { width: 100%; height: auto; display: block; }
+.facts { display: grid; gap: 4px; font-size: .92rem; color: var(--muted); }
+.facts b { color: var(--fg); }
+.sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; }
+.sec-head p { color: var(--muted); max-width: 70ch; }
+.table-wrap { position: relative; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 1040px; font-size: .92rem; }
+th, td { text-align: right; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; vertical-align: top; }
+th { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; background: var(--sunk); }
+th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 220px; }
+tr:last-child td { border-bottom: 0; }
+tr.active td { background: var(--pine-soft); }
+td .sub { display: block; color: var(--muted); font-size: .8rem; }
+td .acts { display: flex; gap: 6px; justify-content: flex-end; }
+.pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+.pill.loss { background: var(--loss-soft); color: var(--loss); }
+.pill.gain { background: var(--gain-soft); color: var(--gain); }
+.flag { display: block; color: var(--loss); font-size: .78rem; }
+.empty { padding: 28px 16px; text-align: center; color: var(--muted); }
+form.add { display: grid; gap: 14px; }
+.grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.grid-form .wide { grid-column: 1 / -1; }
+.form-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.status { font-size: .9rem; color: var(--muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-width: 80ch; }
+@media (prefers-reduced-motion: no-preference) { button, .chip { transition: border-color .15s, background .15s; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Camigliatello Silano · 1.272 m · Sila, Calabria</span>
+    <h1>Simulatore casa in Sila</h1>
+    <p class="lead">Scegli una casa e imposta valore, contante e durata del mutuo. Il simulatore confronta quanto vale la casa a fine periodo con gli stessi soldi messi in un ETF azionario globale. Il periodo è di 10 anni, o la durata del mutuo se è più lunga. Le ipotesi di base sono per un residente in Svizzera con 3,5 settimane l'anno di uso familiare.</p>
+  </header>
+
+  <section class="sim" aria-label="Simulatore del mutuo">
+    <div class="panel controls">
+      <div class="field">
+        <label for="house-select">Casa</label>
+        <select id="house-select"></select>
+        <span class="hint" id="house-hint"></span>
+        <div class="own" id="own-box" hidden>
+          <span id="own-text"></span>
+          <div class="own-acts">
+            <button type="button" id="own-reset">Torna ai valori dell’annuncio</button>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="price-num">Valore della casa <span class="val" id="price-val"></span></label>
+        <input type="range" id="price-range" min="10000" max="300000" step="500" aria-label="Valore della casa">
+        <input type="number" id="price-num" min="0" step="500" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="cap-num">Contante disponibile (la tua soglia)</label>
+        <div class="cap-row">
+          <input type="number" id="cap-num" min="0" step="1000" inputmode="numeric">
+          <button type="button" id="cap-apply">Usa la soglia</button>
+        </div>
+        <span class="hint" id="cap-hint"></span>
+      </div>
+      <div class="field">
+        <label for="down-num">Anticipo sul prezzo <span class="val" id="down-val"></span></label>
+        <input type="range" id="down-range" min="0" max="100000" step="500" aria-label="Anticipo">
+        <input type="number" id="down-num" min="0" step="500" inputmode="numeric">
+        <div class="chips" role="group" aria-label="Anticipo rapido">
+          <button type="button" class="chip" data-down="1">Contanti</button>
+          <button type="button" class="chip" data-down="0.6">60%</button>
+          <button type="button" class="chip" data-down="0.5">50%</button>
+          <button type="button" class="chip" data-down="0.4">40%</button>
+        </div>
+        <span class="warn" id="loan-warn" hidden></span>
+      </div>
+      <div class="field">
+        <label for="years-range">Durata del mutuo <span class="val" id="years-val"></span></label>
+        <input type="range" id="years-range" min="5" max="30" step="1">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="rate-num">Tasso fisso %</label>
+          <input type="number" id="rate-num" min="0" max="15" step="0.05">
+        </div>
+        <div class="field">
+          <label for="adr-num">€ a notte</label>
+          <input type="number" id="adr-num" min="0" step="5">
+        </div>
+      </div>
+      <div class="field">
+        <label for="nights-range">Notti affittate l'anno <span class="val" id="nights-val"></span></label>
+        <input type="range" id="nights-range" min="0" max="250" step="5">
+        <div class="chips" role="group" aria-label="Scenari di affitto">
+          <button type="button" class="chip" data-nights="60">Prudente · 60</button>
+          <button type="button" class="chip" data-nights="80" id="zone-chip" title="Notti medie l’anno per la zona e la dimensione di questa casa">Media della zona · 80</button>
+          <button type="button" class="chip" data-nights="110">Buono · 110</button>
+        </div>
+        <span class="hint" id="zone-hint"></span>
+      </div>
+      <details class="more" id="more">
+        <summary>Altre ipotesi (azioni, tasse in Svizzera e in Italia, uso familiare)</summary>
+        <div class="controls">
+          <div class="row2">
+            <div class="field"><label for="stock-num">ETF % l'anno</label><input type="number" id="stock-num" step="0.5"></div>
+            <div class="field"><label for="growth-num">Casa % l'anno</label><input type="number" id="growth-num" step="0.5"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="etftax-num">Tasse annue ETF %</label><input type="number" id="etftax-num" min="0" max="5" step="0.1"></div>
+            <div class="field"><label for="cg-num">Tassa plusvalenze %</label><input type="number" id="cg-num" min="0" max="50" step="1"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="fam-num">Settimane uso famiglia</label><input type="number" id="fam-num" min="0" max="52" step="0.5"></div>
+            <div class="field"><label for="week-num">Valore settimana €</label><input type="number" id="week-num" min="0" step="50"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="famn-num">Notti perse per la famiglia</label><input type="number" id="famn-num" min="0" max="60" step="1"></div>
+            <div class="field"><label for="var-num">Costi affitto %</label><input type="number" id="var-num" min="0" max="80" step="1"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="ret-num">Dichiarazione in Italia €/anno</label><input type="number" id="ret-num" min="0" step="50"></div>
+            <div class="field"><label for="prog-num">Progressività svizzera %</label><input type="number" id="prog-num" min="0" max="40" step="1"></div>
+          </div>
+          <p class="hint">In Svizzera le plusvalenze private sulle azioni non sono tassate: dividendi e patrimonio pesano circa lo 0,6% l'anno. Da residente in Italia metti 26% sulle plusvalenze e 0 sulle tasse annue. "Notti perse" sono le notti di agosto che la famiglia toglie agli ospiti. "Costi affitto" comprende commissioni, pulizie, check-in di persona e consumi.</p>
+          <p class="hint">Sull'affitto l'Italia applica la cedolare secca (21% o 26%, nella scheda di ogni casa). Da non residente devi presentare ogni anno la dichiarazione dei redditi in Italia, di solito con un commercialista: si paga solo negli anni con affitti, e una dichiarazione basta anche per due case. La Svizzera non tassa l'affitto italiano ma lo somma al tuo reddito per fissare l'aliquota: "Progressività" è la quota del reddito netto della casa (affitti meno costi e interessi del mutuo) che ti torna come imposte svizzere in più. È circa la differenza tra la tua aliquota marginale e quella media, di solito 8–15%. Per un residente in Italia metti 0 in entrambe.</p>
+          <button type="button" id="reset-btn">Ripristina le ipotesi di base</button>
+        </div>
+      </details>
+    </div>
+
+    <div class="panel results" aria-live="polite">
+      <div class="verdict" id="verdict"><strong id="verdict-title"></strong><span id="verdict-sub"></span></div>
+      <div class="kpis">
+        <div class="kpi"><span>Versi subito</span><b id="k-equity"></b></div>
+        <div class="kpi"><span id="k-loan-label">Mutuo</span><b id="k-rata"></b></div>
+        <div class="kpi"><span id="k-cf-label">Flusso di cassa annuo</span><b id="k-cf"></b></div>
+        <div class="kpi"><span>Versato in totale</span><b id="k-total"></b></div>
+      </div>
+      <div class="chart" id="chart"></div>
+      <div class="facts" id="facts"></div>
+
+      <div class="costs-mini" aria-label="Costi inclusi nella simulazione">
+        <p class="cm-head"><b>Costi</b> · togli la spunta per escluderne uno, «modifica» per cambiarlo. Gli importi «questa casa» valgono per <span id="costs-house">la casa scelta</span>; gli altri per tutte.</p>
+        <ul class="cm-list">
+          <li id="cr-buy">
+            <label class="cm-row"><input type="checkbox" data-cost="buy"><span class="cm-name">Imposte, notaio, agenzia e spese del mutuo</span><span class="cm-amt" id="ca-buy"></span></label>
+            <button type="button" class="cm-edit" aria-expanded="false" aria-controls="cb-buy" aria-label="Modifica: Imposte, notaio, agenzia e spese del mutuo">modifica</button>
+            <div class="cm-body" id="cb-buy" hidden>
+              <div class="cm-fields"><div class="field"><label for="ce-notary">Notaio € <small>tutte</small></label><input type="number" id="ce-notary" data-g="notary" min="0" step="100"></div><div class="field"><label for="ce-agency">Agenzia % <small>questa casa</small></label><input type="number" id="ce-agency" data-h="agencyPct" min="0" max="10" step="0.5"></div><div class="field"><label for="ce-mortfixed">Spese del mutuo € <small>tutte</small></label><input type="number" id="ce-mortfixed" data-g="mortFixed" min="0" step="100"></div></div>
+              <p class="hint">Una tantum, all’acquisto. Imposta di registro: per una seconda casa comprata da un privato è il 9% del valore catastale (rendita catastale × 126), almeno 1.000 €, più 100 € di imposte ipotecaria e catastale; se l’annuncio non dà la rendita la stimo allo 0,7% del prezzo. Notaio: circa 2.000 € per una compravendita di questo valore. Agenzia: di solito il 3% del prezzo più IVA; 0 se vende un privato o se non c’è agenzia. Solo con il mutuo: imposta sostitutiva del 2% (seconda casa) più circa 2.300 € tra perizia, istruttoria e notaio del mutuo.</p>
+            </div>
+          </li>
+          <li id="cr-furnish">
+            <label class="cm-row"><input type="checkbox" data-cost="furnish"><span class="cm-name">Allestimento iniziale</span><span class="cm-amt" id="ca-furnish"></span></label>
+            <button type="button" class="cm-edit" aria-expanded="false" aria-controls="cb-furnish" aria-label="Modifica: Allestimento iniziale">modifica</button>
+            <div class="cm-body" id="cb-furnish" hidden>
+              <div class="cm-fields"><div class="field"><label for="ce-furnish">Allestimento € <small>questa casa</small></label><input type="number" id="ce-furnish" data-h="furnish" min="0" step="100"></div></div>
+              <p class="hint">Una tantum: quello che serve per affittarla da lontano. Serratura smart o videocitofono per il check-in a distanza, biancheria per tutti i letti, rilevatore di gas e monossido ed estintore (obbligatori per gli affitti brevi), stoviglie e piccoli acquisti. Stima di partenza: 1.500 € se è già arredata, più 600 € a locale se è arredata in parte e 1.200 € a locale se è vuota. A ha 2.500 € perché ha 7 posti letto da attrezzare; B 1.500 € perché è già una casa vacanze.</p>
+            </div>
+          </li>
+          <li id="cr-renewal">
+            <label class="cm-row"><input type="checkbox" data-cost="renewal"><span class="cm-name">Rinnovo arredi</span><span class="cm-amt" id="ca-renewal"></span></label>
+            <button type="button" class="cm-edit" aria-expanded="false" aria-controls="cb-renewal" aria-label="Modifica: Rinnovo arredi">modifica</button>
+            <div class="cm-body" id="cb-renewal" hidden>
+              <div class="cm-fields"><div class="field"><label for="ce-renewal">€ l’anno <small>questa casa</small></label><input type="number" id="ce-renewal" data-h="renewal" min="0" step="50"></div></div>
+              <p class="hint">Ogni anno: biancheria, materassi, piccoli elettrodomestici e mobili che si consumano con gli ospiti. Stima di partenza: 600 € l’anno per ogni casa, cioè rifare circa metà dell’allestimento ogni due-tre anni.</p>
+            </div>
+          </li>
+          <li id="cr-fixed">
+            <label class="cm-row"><input type="checkbox" data-cost="fixed"><span class="cm-name">Costi fissi</span><span class="cm-amt" id="ca-fixed"></span></label>
+            <button type="button" class="cm-edit" aria-expanded="false" aria-controls="cb-fixed" aria-label="Modifica: Costi fissi">modifica</button>
+            <div class="cm-body" id="cb-fixed" hidden>
+              <div class="cm-fields"><div class="field"><label for="ce-fixed">€ l’anno <small>questa casa</small></label><input type="number" id="ce-fixed" data-h="fixedCosts" min="0" step="50"></div></div>
+              <p class="hint">Ogni anno: TARI, utenze di base (luce, gas, acqua, internet), assicurazione e, se l’annuncio lo dice, il condominio. Stima di partenza: 1.300 € l’anno (1.400 € per B, più grande), più 12 volte il condominio mensile quando l’annuncio lo indica.</p>
+            </div>
+          </li>
+          <li id="cr-imu">
+            <label class="cm-row"><input type="checkbox" data-cost="imu"><span class="cm-name">IMU</span><span class="cm-amt" id="ca-imu"></span></label>
+            <button type="button" class="cm-edit" aria-expanded="false" aria-controls="cb-imu" aria-label="Modifica: IMU">modifica</button>
+            <div class="cm-body" id="cb-imu" hidden>
+              <div class="cm-fields"><div class="field"><label for="ce-imu">Aliquota % <small>tutte</small></label><input type="number" id="ce-imu" data-g="imuPct" min="0" max="2" step="0.01"></div></div>
+              <p class="hint">Ogni anno: rendita catastale × 1,05 × 160 × aliquota. Uso l’aliquota massima per le seconde case, 1,06%: il Comune può averne decisa una più bassa (si trova nella delibera IMU del Comune).</p>
+            </div>
+          </li>
+          <li id="cr-maint">
+            <label class="cm-row"><input type="checkbox" data-cost="maint"><span class="cm-name">Manutenzione</span><span class="cm-amt" id="ca-maint"></span></label>
+            <button type="button" class="cm-edit" aria-expanded="false" aria-controls="cb-maint" aria-label="Modifica: Manutenzione">modifica</button>
+            <div class="cm-body" id="cb-maint" hidden>
+              <div class="cm-fields"><div class="field"><label for="ce-maint">% del valore l’anno <small>tutte</small></label><input type="number" id="ce-maint" data-g="maintPct" min="0" max="10" step="0.1"></div></div>
+              <p class="hint">Ogni anno: tetto e parti comuni, impianti, caldaia, imbiancature. Regola prudente usata di solito: l’1% del valore della casa l’anno.</p>
+            </div>
+          </li>
+          <li id="cr-sell">
+            <label class="cm-row"><input type="checkbox" data-cost="sell"><span class="cm-name">Costi di vendita alla fine</span><span class="cm-amt" id="ca-sell"></span></label>
+            <button type="button" class="cm-edit" aria-expanded="false" aria-controls="cb-sell" aria-label="Modifica: Costi di vendita alla fine">modifica</button>
+            <div class="cm-body" id="cb-sell" hidden>
+              <div class="cm-fields"><div class="field"><label for="ce-sell">% del valore <small>tutte</small></label><input type="number" id="ce-sell" data-g="sellPct" min="0" max="10" step="0.01"></div></div>
+              <p class="hint">Alla fine del periodo, per confrontare la casa con l’ETF come se la vendessi: provvigione dell’agenzia del 3% più IVA, cioè il 3,66% del valore.</p>
+            </div>
+          </li>
+        </ul>
+        <div class="cm-foot"><button type="button" id="costs-reset">Ripristina i costi stimati</button><span class="status" id="costs-status" role="status"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" style="display:grid; gap:16px" aria-labelledby="cmp-title">
+    <div class="sec-head">
+      <div style="display:grid; gap:6px">
+        <h2 id="cmp-title">Confronto tra le case</h2>
+        <p>Ogni casa usa i valori che le hai dato nel simulatore (notti, € a notte, valore), all'inizio quelli dell'annuncio, più le ipotesi scelte sopra. Il divario è quanto la casa vale in più o in meno dell'ETF a fine periodo.</p>
+      </div>
+      <div class="chips" role="group" aria-label="Finanziamento nel confronto">
+        <button type="button" class="chip" id="cmp-cash" aria-pressed="true">Tutte in contanti</button>
+        <button type="button" class="chip" id="cmp-cap" aria-pressed="false">Contante fino alla soglia</button>
+        <button type="button" class="chip" id="cmp-loan" aria-pressed="false">Anticipo come sopra</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th scope="col">Casa</th><th scope="col">Prezzo</th><th scope="col">€/m²</th><th scope="col">Posti letto</th>
+          <th scope="col">Versi subito</th><th scope="col">Mutuo</th><th scope="col">Flusso annuo</th><th scope="col">Anni</th>
+          <th scope="col">Casa a fine</th><th scope="col">ETF a fine</th><th scope="col">Divario</th><th scope="col">Notti per pareggiare</th><th scope="col"><span class="sr">Azioni</span></th>
+        </tr></thead>
+        <tbody id="cmp-body"></tbody>
+      </table>
+    </div>
+    <details class="more" id="cmp-legend" open>
+      <summary>Cosa vuol dire ogni colonna</summary>
+      <dl class="legend-list">
+        <div><dt>Casa</dt><dd>L’annuncio (il nome apre il link), la zona, le notti l’anno e il prezzo a notte usati nel calcolo, e le note.</dd></div>
+        <div><dt>Prezzo</dt><dd>Quanto paghi la casa al venditore: il prezzo dell’annuncio, o il valore che hai messo tu nel simulatore.</dd></div>
+        <div><dt>€/m²</dt><dd>Il prezzo diviso per la superficie. In zona gli appartamenti si vendono in media a circa 600–700 €/m².</dd></div>
+        <div><dt>Posti letto</dt><dd>Quelli indicati nell’annuncio.</dd></div>
+        <div><dt>Versi subito</dt><dd>Tutti i soldi che escono il giorno dell’acquisto: la parte del prezzo pagata in contanti (tutto il prezzo, se senza mutuo) più i costi d’acquisto. Cioè imposta di registro (9% del valore catastale) e imposte fisse, notaio, provvigione dell’agenzia con IVA, allestimento e, con il mutuo, imposta del 2% e spese della banca. Gli stessi soldi, nel confronto, vanno nell’ETF.</dd></div>
+        <div><dt>Mutuo</dt><dd>Quanto prendi in prestito, che quota del prezzo è, e la rata al mese. «Difficile» se supera il 60% del valore o è sotto 100.000 €: per chi vive all’estero le banche italiane di solito non vanno oltre.</dd></div>
+        <div><dt>Flusso annuo</dt><dd>Quanto ti resta ogni anno a regime (o quanto devi aggiungere, se negativo): affitti meno commissioni e pulizie, tasse, costi fissi, IMU, manutenzione, rinnovo arredi e rate, più il valore delle settimane della famiglia. Se positivo lo reinvesti nell’ETF dal lato casa; se negativo, lo stesso importo va nell’ETF anche dal lato ETF.</dd></div>
+        <div><dt>Anni</dt><dd>La durata del confronto: 10 anni, o la durata del mutuo se è più lunga.</dd></div>
+        <div><dt>Casa a fine</dt><dd>Quanto avresti dal lato casa alla fine: valore della casa meno i costi di vendita e il mutuo ancora da pagare, più i flussi positivi reinvestiti.</dd></div>
+        <div><dt>ETF a fine</dt><dd>Quanto avresti mettendo gli stessi soldi (quelli versati subito e quelli aggiunti negli anni) in un ETF azionario globale.</dd></div>
+        <div><dt>Divario</dt><dd>Casa a fine meno ETF a fine. Verde: la casa conviene; rosso: conviene l’ETF.</dd></div>
+        <div><dt>Notti per pareggiare</dt><dd>Quante notti l’anno andrebbe affittata perché casa ed ETF finiscano pari, con il suo prezzo a notte e lo stesso finanziamento.</dd></div>
+      </dl>
+    </details>
+    <div class="form-actions"><p class="status" id="list-status"></p></div>
+  </section>
+
+  <section class="panel be-wrap" style="display:grid; gap:16px" aria-labelledby="be-title">
+    <div class="sec-head">
+      <div style="display:grid; gap:6px">
+        <h2 id="be-title">Quante notti servono per battere l'ETF</h2>
+        <p id="be-intro"></p>
+      </div>
+    </div>
+    <div class="be-legend" id="be-legend"></div>
+    <div class="chart be-chart" id="be-chart"></div>
+    <div class="be-tip" id="be-tip" hidden></div>
+    <div class="table-wrap">
+      <table class="be">
+        <thead><tr id="be-head"></tr></thead>
+        <tbody id="be-body"></tbody>
+      </table>
+    </div>
+    <p class="hint" id="be-note"></p>
+  </section>
+
+  <section class="panel" style="display:grid; gap:16px" aria-labelledby="bid-title">
+    <div class="sec-head">
+      <div style="display:grid; gap:6px">
+        <h2 id="bid-title">Quanto offrire per battere l'ETF</h2>
+        <p id="bid-intro"></p>
+      </div>
+    </div>
+    <div class="field bid-controls">
+      <span class="lbl" id="bid-mode-lbl">Notti affittate l'anno</span>
+      <div class="chips" role="group" aria-labelledby="bid-mode-lbl">
+        <button type="button" class="chip" id="bid-zone">Media della zona di ogni casa</button>
+        <button type="button" class="chip" id="bid-fixed">Stesso numero per tutte</button>
+      </div>
+      <p class="hint" id="bid-zone-hint">Ogni casa usa le notti medie della sua località, secondo la sua dimensione: la stessa stima del modulo degli annunci.</p>
+      <div class="bid-fixed" id="bid-fixed-ctl">
+        <label for="bid-range">Notti per tutte le case <span class="val" id="bid-val"></span></label>
+        <input type="range" id="bid-range" min="0" max="250" step="5">
+        <div class="cap-row">
+          <input type="number" id="bid-num" min="0" max="365" step="1" inputmode="numeric" aria-label="Notti affittate l'anno per tutte le case">
+          <div class="chips" role="group" aria-label="Notti rapide">
+            <button type="button" class="chip" data-bid="60">60</button>
+            <button type="button" class="chip" data-bid="80">80</button>
+            <button type="button" class="chip" data-bid="110">110</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="bid-verdict" id="bid-verdict" aria-live="polite"></p>
+    <div class="table-wrap">
+      <table class="bid">
+        <thead><tr>
+          <th scope="col">Casa</th><th scope="col">Prezzo richiesto</th><th scope="col">Al prezzo richiesto</th>
+          <th scope="col">Prezzo massimo</th><th scope="col">Da trattare</th><th scope="col"><span class="sr">Azioni</span></th>
+        </tr></thead>
+        <tbody id="bid-body"></tbody>
+      </table>
+    </div>
+    <p class="hint" id="bid-note"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="p-title">
+    <form class="add" id="p-form" novalidate>
+      <div style="display:grid; gap:6px">
+        <h2 id="p-title">Proponi una casa</h2>
+        <p class="status" id="p-intro">Hai trovato un annuncio interessante? Incolla il link e invialo: chi gestisce la pagina lo riceve con i conti già fatti e, se lo approva, la casa entra nel confronto per tutti.</p>
+      </div>
+      <div class="grid-form">
+        <div class="field wide"><label for="p-url">Link all'annuncio</label><input type="url" id="p-url" maxlength="400" placeholder="https://www.immobiliare.it/annunci/…" autocomplete="off" inputmode="url"></div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="primary" id="p-tg" hidden>Invia su Telegram</button>
+        <button type="button" id="p-mail" hidden>Invia per email</button>
+        <span class="status" id="p-status" role="status" aria-live="polite"></span>
+      </div>
+      <p class="hint" id="p-hint">Con Telegram si apre la chat con il bot della pagina: premi «Avvia» e la proposta parte. Con l'email si apre la tua posta con il messaggio già scritto. Vanno bene i link di immobiliare.it, idealista, casa.it e subito.it.</p>
+    </form>
+  </section>
+
+  <footer>
+    <p>Calcoli indicativi. I costi qui sotto sono le stime di partenza: si escludono o si cambiano nell’elenco dei costi sotto il grafico del simulatore. Imposta di registro al 9% del valore catastale (rendita × 126), notaio 2.000 €. Il mutuo costa il 2% di imposta sostitutiva più 2.300 € di spese. IMU all'1,06%. Sull'affitto la cedolare secca, la dichiarazione dei redditi in Italia e la progressività svizzera delle ipotesi. Manutenzione all'1% del valore l'anno, rinnovo arredi per casa, costi di vendita del 3,66%, ETF con costi dello 0,2% l'anno.</p>
+    <p>Per un residente all'estero le banche italiane finanziano di solito il 50–60% del valore, spesso non sotto i 100.000 €. Confronto equo: ogni euro messo nella casa (anticipo, costi, rate non coperte dagli affitti) va anche nell'ETF, e ogni guadagno netto della casa viene reinvestito. Le case del confronto le aggiunge chi gestisce la pagina; i valori che cambi qui restano solo su questo dispositivo.</p>
+  </footer>
+</div>
+
+<script src="core.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const C = window.SilaCore;
+  const { nf, eur, signedEur, num, FIXED, COST_BASE, COST_DEF, BASE, CUSTOM, ZONES, zoneEstimate, matchZone, zoneRank } = C;
+  const smooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+
+  let houses = [];
+  let st = C.defaults();
+  let migrateOwn = false; // saved before per-house values existed: keep what the viewer had set for the current house
+  try { const saved = JSON.parse(localStorage.getItem('sila-sim-v2') || 'null'); if (saved && typeof saved === 'object') { Object.assign(st, saved); migrateOwn = !saved.per && !!saved.touched; } } catch (e) {}
+  if (!st.per || typeof st.per !== 'object' || Array.isArray(st.per)) st.per = {};
+  if (!Array.isArray(st.beHidden)) st.beHidden = []; // houses hidden in the nights chart
+  if (!st.costOff || typeof st.costOff !== 'object') st.costOff = {};   // cost groups left out: buy, furnish, renewal, fixed, imu, maint, sell
+  if (!st.costPer || typeof st.costPer !== 'object') st.costPer = {};   // this viewer's own cost amounts per house
+  // the model reads the settings at call time: one binding is enough
+  const { costOff, cnum, hc, buyCosts, mortFee, downForCap, simulate, breakEven, maxPrice, downRule, params, loanFlags, zoneNightsFor } = C.model(st);
+  const hasCostOwn = h => !!(st.costPer[h.id] && Object.keys(st.costPer[h.id]).length);
+  const save = () => { try { localStorage.setItem('sila-sim-v2', JSON.stringify(st)); } catch (e) {} };
+
+  const isComplete = h => num(h.price) >= 1000;
+  const ready = () => houses.filter(isComplete);
+  const houseById = id => houses.find(h => h.id === id && isComplete(h)) || (id === CUSTOM.id ? CUSTOM : null);
+  const currentHouse = () => houseById(st.houseId) || ready()[0] || CUSTOM;
+
+  // Each house keeps the viewer's own simulator values (only what differs from the ad), so the comparison follows them.
+  const OWN_KEYS = ['price', 'nights', 'adr'];
+  const adVal = (h, k) => k === 'price' ? num(h.price) : k === 'nights' ? num(h.nights, 60) : num(h.adr, 100);
+  const ownDiff = h => { const o = st.per[h.id] || {}; const d = {}; OWN_KEYS.forEach(k => { const v = num(o[k], NaN); if (Number.isFinite(v) && v !== adVal(h, k)) d[k] = v; }); return d; };
+  const eff = (h, k) => { const d = ownDiff(h); return d[k] !== undefined ? d[k] : adVal(h, k); };
+  function remember() {
+    const h = currentHouse(); if (h.id === CUSTOM.id) return;
+    const d = {}; OWN_KEYS.forEach(k => { if (st[k] !== adVal(h, k)) d[k] = st[k]; });
+    if (Object.keys(d).length) st.per[h.id] = d; else delete st.per[h.id];
+  }
+  // Re-read the current house's values (ad + the viewer's own), e.g. after someone edits the ad.
+  function syncFromHouse() {
+    const h = currentHouse(); if (h.id === CUSTOM.id) return;
+    const p = eff(h, 'price');
+    if (p !== st.price) { const r = st.price ? st.down / st.price : 1; st.down = r >= 1 ? p : Math.round(p * r / 100) * 100; st.price = p; }
+    st.nights = eff(h, 'nights'); st.adr = eff(h, 'adr');
+  }
+
+  // ---------- simulator UI ----------
+  const els = { sel: $('house-select'), priceR: $('price-range'), priceN: $('price-num'), cap: $('cap-num'), downR: $('down-range'), downN: $('down-num'),
+    yearsR: $('years-range'), rate: $('rate-num'), adr: $('adr-num'), nightsR: $('nights-range'),
+    stock: $('stock-num'), growth: $('growth-num'), etftax: $('etftax-num'), cg: $('cg-num'), fam: $('fam-num'), week: $('week-num'), famn: $('famn-num'), varp: $('var-num'),
+    ret: $('ret-num'), prog: $('prog-num') };
+
+  function fillSelect() {
+    const sel = els.sel; const cur = currentHouse().id;
+    sel.textContent = '';
+    ready().concat([CUSTOM]).forEach(h => { const o = document.createElement('option'); o.value = h.id; o.textContent = h.name || 'Senza nome'; sel.appendChild(o); });
+    sel.value = cur;
+  }
+  function loadHouse(h) {
+    st.houseId = h.id;
+    if (h.id === CUSTOM.id) { st.price = num(h.price, 50000); st.adr = num(h.adr, 100); st.nights = num(h.nights, 60); }
+    else { st.price = eff(h, 'price'); st.adr = eff(h, 'adr'); st.nights = eff(h, 'nights'); }
+    st.down = st.price;
+  }
+  function syncInputs() {
+    const h = currentHouse();
+    const maxP = Math.max(300000, Math.ceil(st.price / 50000) * 50000);
+    els.priceR.max = maxP; els.priceR.value = st.price; els.priceN.value = st.price;
+    els.cap.value = st.cap;
+    els.downR.max = st.price; els.downR.value = Math.min(st.down, st.price); els.downN.value = Math.round(Math.min(st.down, st.price));
+    els.yearsR.value = st.years; els.rate.value = st.rate; els.adr.value = st.adr; els.nightsR.value = st.nights;
+    els.stock.value = st.stockRet; els.growth.value = st.growth; els.etftax.value = st.etfTax; els.cg.value = st.cgTax;
+    els.fam.value = st.famWeeks; els.week.value = st.weekValue; els.famn.value = st.famNights; els.varp.value = st.varPct;
+    els.ret.value = st.taxReturn; els.prog.value = st.chProg;
+    const cash = st.down >= st.price;
+    $('price-val').textContent = eur(st.price);
+    $('down-val').textContent = cash ? 'tutto in contanti' : eur(st.down) + ' · ' + Math.round(st.down / st.price * 100) + '%';
+    $('years-val').textContent = cash ? '—' : st.years + ' anni';
+    els.yearsR.disabled = cash; els.rate.disabled = cash;
+    $('nights-val').textContent = st.nights + ' notti';
+    const allIn = st.price + buyCosts(h, st.price).fixedBuy;
+    $('cap-hint').textContent = 'In contanti questa casa costa ' + eur(allIn) + ' con imposte, notaio, agenzia e allestimento.' + (st.cap >= allIn ? ' La soglia basta.' : ' Mancano ' + eur(allIn - st.cap) + '.');
+    document.querySelectorAll('[data-down]').forEach(b => b.setAttribute('aria-pressed', String(Math.abs(st.down - st.price * num(b.dataset.down)) < 1)));
+    // the middle quick button: this house's zone average (the same estimate as the note below and the ad form)
+    const zn = h.id === CUSTOM.id ? 80 : zoneNightsFor(h).nights;
+    const zc = $('zone-chip'); zc.dataset.nights = String(zn); zc.textContent = 'Media della zona · ' + zn;
+    document.querySelectorAll('[data-nights]').forEach(b => b.setAttribute('aria-pressed', String(st.nights === num(b.dataset.nights))));
+  }
+
+  const OWN_LABEL = { price: v => 'valore ' + eur(v), nights: v => v + ' notti', adr: v => eur(v) + ' a notte' };
+  function renderOwn(h) {
+    const box = $('own-box'); const d = h.id === CUSTOM.id ? {} : ownDiff(h); const keys = OWN_KEYS.filter(k => d[k] !== undefined);
+    box.hidden = !keys.length; if (!keys.length) return;
+    $('own-text').textContent = 'Per questa casa usi valori tuoi: ' + keys.map(k => OWN_LABEL[k](d[k]) + ' (annuncio: ' + OWN_LABEL[k](adVal(h, k)) + ')').join(', ')
+      + '. Valgono anche nel confronto qui sotto e li vedi solo tu.';
+  }
+
+  function renderSim() {
+    const h = currentHouse();
+    const p = params();
+    const res = simulate(h, p);
+    const ze = h.id === CUSTOM.id ? null : zoneEstimate(h.zone || '', num(h.bedrooms) > 0 ? num(h.bedrooms) : null, num(h.sqm), num(h.beds));
+    $('zone-hint').textContent = ze ? 'Nella zona di questa casa (' + ze.z.label + (ze.s.txt ? ' · ' + ze.s.txt : '') + ') una casa vacanze è prenotata in media circa ' + ze.nights + ' notti l’anno, a circa ' + ze.adr + ' € a notte.'
+      : 'In Sila una casa vacanze è prenotata in media tra circa 40 e 90 notti l’anno, secondo la località: scegli un annuncio per la media della sua zona.';
+    const hint = [];
+    if (h.zone) hint.push(h.zone);
+    if (num(h.beds)) hint.push(num(h.beds) + ' posti letto');
+    if (num(h.ltYears) > 0) hint.push('inquilino per ' + num(h.ltYears) + (num(h.ltYears) === 1 ? ' anno' : ' anni'));
+    $('house-hint').textContent = hint.join(' · ');
+    renderOwn(h);
+
+    const flags = loanFlags(res); const w = $('loan-warn');
+    w.hidden = !flags.length;
+    w.textContent = flags.length ? 'Mutuo di ' + eur(res.loan) + ' ' + flags.join(' e ') + ': per un residente all’estero è difficile da ottenere in Italia. Alternative: più contante, un prestito di famiglia o un prezzo più basso.' : '';
+
+    const v = $('verdict'); const win = res.diff >= 0;
+    v.className = 'verdict ' + (win ? 'gain' : 'loss');
+    $('verdict-title').textContent = (win ? 'La casa vince di ' : "L'ETF vince di ") + eur(Math.abs(res.diff));
+    $('verdict-sub').textContent = 'Dopo ' + res.horizon + ' anni: casa ' + eur(res.house) + ', ETF ' + eur(res.stock) + '.';
+    $('k-equity').textContent = eur(res.equity0);
+    $('k-loan-label').textContent = res.loan > 0 ? 'Mutuo · ' + eur(res.loan) : 'Mutuo';
+    $('k-rata').textContent = res.loan > 0 ? eur(res.pmMonthly) + ' al mese' : 'nessuno';
+    $('k-cf-label').textContent = num(h.ltYears) > 0 ? 'Flusso annuo dopo l’inquilino' : 'Flusso di cassa annuo';
+    $('k-cf').textContent = signedEur(res.cfSteady);
+    $('k-total').textContent = eur(res.total);
+    drawChart(res);
+
+    const beN = breakEven(h, p, 'nights', 0, 365);
+    const beG = breakEven(h, p, 'growth', -5, 25);
+    const f = $('facts'); f.textContent = '';
+    const line = (label, value) => { const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = value; d.append(label + ' ', b); f.appendChild(d); };
+    if (res.loan > 0) line('Mutuo per ' + res.yearsLoan + ' anni al ' + st.rate.toLocaleString('it-IT') + '%: interessi totali', eur(res.interest));
+    const tx = res.taxSteady;
+    if (tx && tx.ced + tx.prog + tx.ret > 0) line('Tasse sull’affitto l’anno' + (num(h.ltYears) > 0 ? ' dopo l’inquilino' : '') + ': cedolare ' + eur(tx.ced)
+      + ', progressività svizzera ' + eur(tx.prog) + ', dichiarazione ' + eur(tx.ret) + '. Totale', eur(tx.ced + tx.prog + tx.ret));
+    line('Per pareggiare con l’ETF servono', beN === null ? 'più di 365 notti l’anno' : Math.ceil(beN) + ' notti affittate l’anno');
+    line('Oppure una rivalutazione della casa di', beG === null ? 'oltre il 25% l’anno' : (Math.round(beG * 10) / 10).toLocaleString('it-IT') + '% l’anno');
+    const ratioSim = st.price > 0 ? Math.min(1, st.down / st.price) : 1;
+    const mp = maxPrice(h, p, pr => pr * ratioSim, st.price);
+    line('Oppure, con ' + st.nights + ' notti a ' + eur(st.adr) + ', pagarla al massimo', mp.none ? 'nessun prezzo basta' : mp.above ? 'oltre ' + eur(mp.above)
+      : eur(mp.price) + (mp.price < st.price ? ' (' + Math.ceil((1 - mp.price / st.price) * 100) + '% in meno)' : ''));
+  }
+
+  function niceStep(span) { const raw = span / 4; const p = Math.pow(10, Math.floor(Math.log10(raw))); const m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; }
+  function drawChart(res) {
+    const W = 680, H = 300, L = 58, R = 128, T = 18, B = 34;
+    const vals = res.path.flatMap(d => [d.house, d.stock]);
+    const lo0 = Math.min(0, ...vals), hi0 = Math.max(...vals, 1000);
+    const step = niceStep(hi0 - lo0); const lo = Math.floor(lo0 / step) * step, hi = Math.ceil(hi0 / step) * step;
+    const n = res.horizon;
+    const x = yr => L + (n === 1 ? 0 : (yr - 1) / (n - 1)) * (W - L - R);
+    const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Patrimonio della casa e dell’ETF anno per anno" font-size="12" font-family="inherit">';
+    for (let v = lo; v <= hi + 1e-6; v += step) {
+      s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line)" stroke-width="' + (v === 0 ? 1.5 : 1) + '"/>';
+      s += '<text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" fill="var(--muted)">' + (v === 0 ? '0' : nf.format(v / 1000) + 'k') + '</text>';
+    }
+    [1, 5, 10, 15, 20, 25, 30].filter(t => t <= n).forEach(t => { s += '<text x="' + x(t) + '" y="' + (H - 12) + '" text-anchor="middle" fill="var(--muted)">anno ' + t + '</text>'; });
+    const poly = key => res.path.map(d => x(d.year) + ',' + y(d[key])).join(' ');
+    s += '<polyline points="' + poly('stock') + '" fill="none" stroke="var(--etf)" stroke-width="2.5" stroke-linejoin="round"/>';
+    s += '<polyline points="' + poly('house') + '" fill="none" stroke="var(--pine)" stroke-width="2.5" stroke-linejoin="round"/>';
+    res.path.forEach(d => {
+      s += '<circle cx="' + x(d.year) + '" cy="' + y(d.stock) + '" r="5" fill="var(--etf)" fill-opacity="0"><title>ETF, anno ' + d.year + ': ' + eur(d.stock) + '</title></circle>';
+      s += '<circle cx="' + x(d.year) + '" cy="' + y(d.house) + '" r="5" fill="var(--pine)" fill-opacity="0"><title>Casa, anno ' + d.year + ': ' + eur(d.house) + '</title></circle>';
+    });
+    const last = res.path[res.path.length - 1];
+    let yh = y(last.house), ys = y(last.stock);
+    if (Math.abs(yh - ys) < 18) { if (yh > ys) { yh = (yh + ys) / 2 + 9; ys = yh - 18; } else { ys = (yh + ys) / 2 + 9; yh = ys - 18; } }
+    s += '<circle cx="' + x(n) + '" cy="' + y(last.stock) + '" r="4" fill="var(--etf)"/><circle cx="' + x(n) + '" cy="' + y(last.house) + '" r="4" fill="var(--pine)"/>';
+    s += '<text x="' + (x(n) + 10) + '" y="' + (ys + 4) + '" fill="var(--muted)">ETF ' + eur(last.stock) + '</text>';
+    s += '<text x="' + (x(n) + 10) + '" y="' + (yh + 4) + '" fill="var(--pine)" font-weight="700">Casa ' + eur(last.house) + '</text>';
+    s += '</svg>';
+    $('chart').innerHTML = s;
+  }
+
+  // ---------- comparison ----------
+  let loading = true, site = {};
+  async function renderCompare() {
+    const body = $('cmp-body'); body.textContent = '';
+    ['cap', 'cash', 'loan'].forEach(m => $('cmp-' + m).setAttribute('aria-pressed', String(st.compare === m)));
+    const done = ready(), todo = houses.filter(h => !isComplete(h));
+    if (!done.length && !todo.length) {
+      const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 13; td.className = 'empty';
+      td.textContent = loading ? 'Caricamento delle case…' : 'Ancora nessuna casa nel confronto. Il simulatore qui sopra funziona comunque con valori manuali; per proporre un annuncio usa il modulo qui sotto.';
+      tr.appendChild(td); body.appendChild(tr); return;
+    }
+    const ratio = st.price > 0 ? Math.min(1, st.down / st.price) : 1;
+    const rows = done.map(h => {
+      const price = eff(h, 'price');
+      const down = st.compare === 'cash' ? price : st.compare === 'cap' ? downForCap(h, price, st.cap) : price * ratio;
+      const p = params({ price, down, nights: eff(h, 'nights'), adr: eff(h, 'adr') });
+      return { h, res: simulate(h, p), beN: breakEven(h, p, 'nights', 0, 365), own: Object.keys(ownDiff(h)).length > 0 || hasCostOwn(h), p };
+    }).sort((a, b) => b.res.diff - a.res.diff);
+    body.textContent = '';
+    rows.forEach(({ h, res, beN, own, p }) => {
+      const tr = document.createElement('tr'); if (h.id === st.houseId) tr.className = 'active';
+      const td = (content, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; if (content instanceof Node) c.appendChild(content); else c.textContent = content; tr.appendChild(c); return c; };
+      const first = document.createElement('div');
+      const safeUrl = typeof h.url === 'string' && /^https?:\/\//i.test(h.url) ? h.url : null;
+      if (safeUrl) { const a = document.createElement('a'); a.href = safeUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = h.name || 'Annuncio'; first.appendChild(a); }
+      else { const b = document.createElement('b'); b.textContent = h.name || 'Annuncio'; first.appendChild(b); }
+      const sub = document.createElement('span'); sub.className = 'sub';
+      const who = typeof h.proposedBy === 'string' && h.proposedBy.trim() ? ' · proposta da ' + h.proposedBy.trim().slice(0, 40) : '';
+      sub.textContent = [h.zone, p.nights + ' notti × ' + eur(p.adr)].filter(Boolean).join(' · ') + who;
+      if (own) { const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = 'valori tuoi'; tg.title = 'Notti, € a notte, valore o costi cambiati da te nel simulatore'; sub.appendChild(tg); }
+      first.appendChild(sub);
+      if (h.notes) { const nt = document.createElement('span'); nt.className = 'sub'; nt.textContent = h.notes; first.appendChild(nt); }
+      td(first);
+      td(eur(res.price));
+      td(num(h.sqm) ? eur(res.price / num(h.sqm)).replace(' €', '') : '—');
+      td(num(h.beds) ? String(num(h.beds)) : '—');
+      const eq = document.createElement('div'); eq.textContent = eur(res.equity0);
+      const eqSub = document.createElement('span'); eqSub.className = 'sub';
+      eqSub.textContent = (res.loan > 0 ? 'anticipo ' + eur(res.down) : 'prezzo') + ' + ' + eur(res.equity0 - res.down) + ' di costi d’acquisto';
+      eq.title = 'Imposte ' + eur(res.bc.registro) + ', notaio ' + eur(res.bc.notary) + (res.bc.agency ? ', agenzia ' + eur(res.bc.agency) : '') + ', allestimento ' + eur(res.bc.furnish) + (res.mortCosts ? ', spese del mutuo ' + eur(res.mortCosts) : '');
+      eq.appendChild(eqSub); td(eq);
+      const loanCell = document.createElement('div');
+      if (res.loan > 0) {
+        loanCell.textContent = eur(res.loan) + ' (' + Math.round(res.ltv * 100) + '%)';
+        const s2 = document.createElement('span'); s2.className = 'sub'; s2.textContent = eur(res.pmMonthly) + ' al mese'; loanCell.appendChild(s2);
+        const fl = loanFlags(res); if (fl.length) { const s3 = document.createElement('span'); s3.className = 'flag'; s3.textContent = 'difficile: ' + fl.join(', '); loanCell.appendChild(s3); }
+      } else loanCell.textContent = '—';
+      td(loanCell);
+      td(signedEur(res.cfSteady));
+      td(String(res.horizon));
+      td(eur(res.house));
+      td(eur(res.stock));
+      const pill = document.createElement('span'); pill.className = 'pill ' + (res.diff >= 0 ? 'gain' : 'loss'); pill.textContent = signedEur(res.diff); td(pill);
+      td(beN === null ? '> 365' : String(Math.ceil(beN)));
+      const acts = document.createElement('div'); acts.className = 'acts';
+      const bSim = document.createElement('button'); bSim.type = 'button'; bSim.textContent = 'Simula';
+      bSim.addEventListener('click', () => { loadHouse(h); st.touched = true; save(); fillSelect(); syncInputs(); renderAll(); window.scrollTo({ top: 0, behavior: smooth() }); });
+      acts.appendChild(bSim);
+      td(acts);
+      body.appendChild(tr);
+    });
+    todo.forEach(h => {
+      const tr = document.createElement('tr');
+      const c1 = document.createElement('td'); const box = document.createElement('div');
+      const safeUrl = typeof h.url === 'string' && /^https?:\/\//i.test(h.url) ? h.url : null;
+      if (safeUrl) { const a = document.createElement('a'); a.href = safeUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = h.name || 'Annuncio'; box.appendChild(a); }
+      else { const b = document.createElement('b'); b.textContent = h.name || 'Annuncio'; box.appendChild(b); }
+      const sub = document.createElement('span'); sub.className = 'flag';
+      const who = typeof h.proposedBy === 'string' && h.proposedBy.trim() ? ' · proposta da ' + h.proposedBy.trim().slice(0, 40) : '';
+      sub.textContent = 'Da completare: manca il prezzo' + who; box.appendChild(sub);
+      if (h.notes) { const nt = document.createElement('span'); nt.className = 'sub'; nt.textContent = h.notes; box.appendChild(nt); }
+      c1.appendChild(box);
+      const c2 = document.createElement('td'); c2.colSpan = 12; c2.className = 'hint'; c2.style.textAlign = 'left'; c2.style.whiteSpace = 'normal';
+      c2.textContent = 'L’annuncio non indica il prezzo: la casa entra nel confronto appena viene completato.';
+      tr.append(c1, c2); body.appendChild(tr);
+    });
+  }
+
+  // ---------- break-even nights: the gap with the ETF for every number of nights ----------
+  const BE_STEPS = [40, 60, 80, 100, 120, 150];
+  const BE_MAX_SERIES = 5;
+  const shortName = h => { const n = String(h.name || 'Annuncio').split(' · ')[0].trim() || 'Annuncio'; return n.length > 18 ? n.slice(0, 17) + '…' : n; };
+  function scenarioFor(h) {
+    if (h.id === CUSTOM.id) return params();
+    const ratio = st.price > 0 ? Math.min(1, st.down / st.price) : 1;
+    const price = eff(h, 'price');
+    const down = st.compare === 'cash' ? price : st.compare === 'cap' ? downForCap(h, price, st.cap) : price * ratio;
+    return params({ price, down, nights: eff(h, 'nights'), adr: eff(h, 'adr') });
+  }
+  const BE = { series: [], vis: [], xs: [], geo: null, focusN: null };
+  function renderBreakEven() {
+    const list = ready().length ? ready() : [currentHouse()];
+    const modeTxt = st.compare === 'cash' ? 'tutte in contanti' : st.compare === 'cap' ? 'contante fino alla soglia di ' + eur(st.cap) : 'anticipo in proporzione al simulatore';
+    $('be-intro').textContent = 'Il divario con l’ETF a fine periodo, per ogni numero di notti affittate l’anno. Ogni casa usa il suo prezzo a notte e il finanziamento scelto nel confronto ('
+      + modeTxt + '). Sopra lo zero la casa batte l’ETF.';
+    const fam = st.famWeeks > 0 ? st.famNights : 0;
+    $('be-note').textContent = 'Le notti sono quelle del cursore del simulatore' + (fam ? ': il calcolo toglie già le ' + fam + ' notti d’agosto usate dalla famiglia.' : '.')
+      + ' Il cerchio vuoto su ogni linea, e la colonna "Alla media della zona", sono le notti medie della località della casa per la sua dimensione (la stima del modulo degli annunci). "€ a notte per pareggiare" tiene fisse le tue notti e cerca il prezzo che serve.';
+
+    const rows = list.map((h, i) => {
+      const p = scenarioFor(h);
+      const zn = zoneNightsFor(h);
+      return { h, i, p, zn, atZone: simulate(h, Object.assign({}, p, { nights: zn.nights })).diff, beN: breakEven(h, p, 'nights', 0, 365), beA: breakEven(h, p, 'adr', 0, 3000), now: simulate(h, p).diff };
+    });
+    const shownRows = rows.slice(0, BE_MAX_SERIES).filter(r => !st.beHidden.includes(r.h.id));
+    const finite = (shownRows.length ? shownRows : rows).map(r => r.beN).filter(v => v !== null);
+    const xMax = Math.min(365, Math.max(200, Math.ceil((Math.max(0, ...finite) + 25) / 50) * 50));
+    BE.xs = []; for (let n = 0; n <= xMax; n += 5) BE.xs.push(n);
+    BE.series = rows.slice(0, BE_MAX_SERIES).map(r => ({ h: r.h, color: 'var(--s' + (r.i + 1) + ')', name: shortName(r.h), beN: r.beN, zn: r.zn.nights,
+      hidden: st.beHidden.includes(r.h.id), vals: BE.xs.map(n => simulate(r.h, Object.assign({}, r.p, { nights: n })).diff) }));
+    BE.vis = BE.series.filter(se => !se.hidden);
+
+    // legend (always present for 2+ series; one series is named by the title)
+    const lg = $('be-legend'); lg.textContent = '';
+    if (BE.series.length > 1) {
+      BE.series.forEach(se => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'be-toggle'; b.setAttribute('aria-pressed', String(!se.hidden));
+        b.title = se.hidden ? 'Mostra nel grafico' : 'Nascondi dal grafico';
+        const k = document.createElement('i'); k.className = 'key'; k.style.color = se.color;
+        b.append(k, document.createTextNode(se.h.name || 'Annuncio'));
+        b.addEventListener('click', () => {
+          const id = se.h.id; st.beHidden = se.hidden ? st.beHidden.filter(x => x !== id) : st.beHidden.concat(id);
+          save(); renderBreakEven();
+          const again = [...$('be-legend').querySelectorAll('.be-toggle')].find(x => x.textContent === (se.h.name || 'Annuncio')); if (again) again.focus();
+        });
+        lg.appendChild(b);
+      });
+      if (BE.series.some(se => se.hidden)) {
+        const all = document.createElement('button'); all.type = 'button'; all.className = 'chip'; all.textContent = 'Mostra tutte';
+        all.addEventListener('click', () => { st.beHidden = []; save(); renderBreakEven(); }); lg.appendChild(all);
+      }
+    }
+    if (BE.vis.length) { const sp = document.createElement('span'); const k = document.createElement('i'); k.className = 'ring'; sp.append(k, document.createTextNode('media della zona di ogni casa')); lg.appendChild(sp); }
+    drawBreakEven();
+
+    // table
+    const head = $('be-head'); head.textContent = '';
+    ['Casa', 'Notti per pareggiare', 'Alla media della zona'].concat(BE_STEPS.map(n => n + ' notti'), ['€ a notte per pareggiare']).forEach(t => { const th = document.createElement('th'); th.scope = 'col'; th.textContent = t; head.appendChild(th); });
+    const body = $('be-body'); body.textContent = '';
+    rows.slice().sort((a, b) => (a.beN ?? 999) - (b.beN ?? 999)).forEach(r => {
+      const tr = document.createElement('tr'); if (r.h.id === st.houseId) tr.className = 'active';
+      const c0 = document.createElement('td'); const nm = document.createElement('div');
+      if (r.i < BE_MAX_SERIES && BE.series.length > 1) { const k = document.createElement('i'); k.className = 'key'; k.style.color = 'var(--s' + (r.i + 1) + ')'; k.style.marginRight = '8px'; k.style.verticalAlign = 'middle'; nm.appendChild(k); }
+      const b = document.createElement('b'); b.textContent = r.h.name || 'Annuncio'; nm.appendChild(b);
+      const sub = document.createElement('span'); sub.className = 'sub'; sub.textContent = 'Ora: ' + r.p.nights + ' notti × ' + eur(r.p.adr) + ' → ' + signedEur(r.now) + (r.i >= BE_MAX_SERIES ? ' · non nel grafico' : st.beHidden.includes(r.h.id) ? ' · nascosta nel grafico' : '');
+      nm.appendChild(sub); c0.appendChild(nm); tr.appendChild(c0);
+      const c1 = document.createElement('td');
+      if (r.beN === null) { c1.textContent = 'oltre 365'; const s = document.createElement('span'); s.className = 'sub'; s.textContent = 'non basta affittarla tutto l’anno'; c1.appendChild(s); }
+      else {
+        const need = Math.ceil(r.beN); const bb = document.createElement('b'); bb.textContent = need + ' notti'; c1.appendChild(bb);
+        const s = document.createElement('span'); s.className = 'sub';
+        s.textContent = Math.round(need / 365 * 100) + '% dell’anno · ' + (need <= r.p.nights ? 'le tue ' + r.p.nights + ' bastano' : '+' + (need - r.p.nights) + ' rispetto alle tue ' + r.p.nights);
+        c1.appendChild(s);
+      }
+      tr.appendChild(c1);
+      const cz = document.createElement('td'); const pz = document.createElement('span'); pz.className = 'pill ' + (r.atZone >= 0 ? 'gain' : 'loss'); pz.textContent = signedEur(r.atZone); cz.appendChild(pz);
+      const sz = document.createElement('span'); sz.className = 'sub'; sz.textContent = r.zn.nights + ' notti · ' + r.zn.label; cz.appendChild(sz); tr.appendChild(cz);
+      BE_STEPS.forEach(n => { const c = document.createElement('td'); const d = simulate(r.h, Object.assign({}, r.p, { nights: n })).diff; const pl = document.createElement('span'); pl.className = 'pill ' + (d >= 0 ? 'gain' : 'loss'); pl.textContent = signedEur(d); c.appendChild(pl); tr.appendChild(c); });
+      const cA = document.createElement('td');
+      if (r.beA === null) cA.textContent = 'oltre 3.000 €'; else { const ba = document.createElement('b'); ba.textContent = eur(Math.ceil(r.beA)); cA.appendChild(ba); }
+      const sa = document.createElement('span'); sa.className = 'sub'; sa.textContent = 'con ' + r.p.nights + ' notti (ora ' + eur(r.p.adr) + ')'; cA.appendChild(sa);
+      tr.appendChild(cA);
+      body.appendChild(tr);
+    });
+  }
+  function drawBreakEven() {
+    $('be-tip').hidden = true;
+    // draw at the real width so the 12px text stays readable on a phone
+    const W = Math.round(Math.max(320, Math.min(680, $('be-chart').clientWidth || 680))), small = W < 520;
+    const H = small ? 260 : 300, L = small ? 46 : 60, R = small ? 112 : 150, T = 26, B = 36;
+    if (!BE.vis.length) { $('be-chart').innerHTML = '<p class="hint" style="padding:24px 0">Nessuna casa nel grafico: scegline almeno una qui sopra.</p>'; BE.geo = null; return; }
+    const all = BE.vis.flatMap(s => s.vals);
+    const lo0 = Math.min(0, ...all), hi0 = Math.max(0, ...all);
+    const step = niceStep(Math.max(1000, hi0 - lo0)); const lo = Math.floor(lo0 / step) * step, hi = Math.ceil(hi0 / step) * step;
+    const xMax = BE.xs[BE.xs.length - 1];
+    const x = n => L + n / xMax * (W - L - R);
+    const y = v => T + (hi - v) / (hi - lo || 1) * (H - T - B);
+    BE.geo = { W, H, L, R, T, B, x, y, xMax };
+    const k = v => (v > 0 ? '+' : v < 0 ? '−' : '') + nf.format(Math.abs(v) / 1000) + 'k';
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" tabindex="0" aria-label="Divario tra casa ed ETF a fine periodo secondo le notti affittate l’anno, una linea per casa. Usa le frecce per leggere i valori." font-size="12" font-family="inherit">';
+    for (let v = lo; v <= hi + 1e-6; v += step) {
+      s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (v === 0 ? 'var(--muted)' : 'var(--line)') + '" stroke-width="1"/>';
+      s += '<text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" fill="var(--muted)">' + (v === 0 ? '0' : k(v)) + '</text>';
+    }
+    const tickStep = xMax > 250 || small ? 100 : 50;
+    for (let n = 0; n <= xMax; n += tickStep) s += '<text x="' + x(n) + '" y="' + (H - 14) + '" text-anchor="middle" fill="var(--muted)">' + n + '</text>';
+    s += '<text x="' + (W - R) + '" y="' + (H - 1) + '" text-anchor="end" fill="var(--muted)">notti affittate l’anno</text>';
+    // which side wins
+    const y0 = y(0);
+    // lines always rise with the nights, so top-left and bottom-right stay clear
+    if (!small && y0 - T > 22) s += '<text x="' + (L + 8) + '" y="' + (y0 - 8) + '" fill="var(--gain)" font-weight="700">↑ la casa batte l’ETF</text>';
+    if (!small && H - B - y0 > 22) s += '<text x="' + (W - R - 6) + '" y="' + (y0 + 18) + '" text-anchor="end" fill="var(--loss)" font-weight="700">l’ETF batte la casa ↓</text>';
+    // lines
+    BE.vis.forEach(se => { s += '<polyline points="' + se.vals.map((v, i) => x(BE.xs[i]) + ',' + y(v)).join(' ') + '" fill="none" stroke="' + se.color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'; });
+    // each house's zone average: a hollow ring on its own line
+    BE.vis.forEach(se => { const i = BE.xs.indexOf(se.zn); if (i >= 0) s += '<circle cx="' + x(se.zn) + '" cy="' + y(se.vals[i]) + '" r="5" fill="var(--surface)" stroke="' + se.color + '" stroke-width="2"><title>' + escapeXml(se.name + ': media della zona, ' + se.zn + ' notti') + '</title></circle>'; });
+    // break-even points on the zero line
+    BE.vis.forEach(se => { if (se.beN !== null && se.beN <= xMax) s += '<circle cx="' + x(se.beN) + '" cy="' + y0 + '" r="5" fill="' + se.color + '" stroke="var(--surface)" stroke-width="2"/>'; });
+    // end labels, de-collided (text in ink, colour only on the key)
+    const ends = BE.vis.map(se => ({ se, yy: y(se.vals[se.vals.length - 1]) })).sort((a, b) => a.yy - b.yy);
+    for (let i = 1; i < ends.length; i++) if (ends[i].yy - ends[i - 1].yy < 16) ends[i].yy = ends[i - 1].yy + 16;
+    const over = ends.length ? ends[ends.length - 1].yy - (H - B) : 0; if (over > 0) ends.forEach(e => { e.yy -= over; });
+    ends.forEach(e => {
+      const xe = W - R + 8;
+      s += '<line x1="' + xe + '" x2="' + (xe + 12) + '" y1="' + e.yy + '" y2="' + e.yy + '" stroke="' + e.se.color + '" stroke-width="2.5" stroke-linecap="round"/>';
+      s += '<text x="' + (xe + 18) + '" y="' + (e.yy + 4) + '" fill="var(--fg)">' + escapeXml(small && e.se.name.length > 9 ? e.se.name.slice(0, 8) + '…' : e.se.name) + ' <tspan fill="var(--muted)">' + (e.se.beN === null ? '> 365' : Math.ceil(e.se.beN)) + (small ? '' : ' notti') + '</tspan></text>';
+    });
+    s += '<line id="be-cross" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--fg)" stroke-width="1" visibility="hidden"/>';
+    s += '<g id="be-dots"></g>';
+    s += '<rect id="be-hit" x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="transparent"/>';
+    s += '</svg>';
+    $('be-chart').innerHTML = s;
+    const svg = $('be-chart').querySelector('svg');
+    const hit = $('be-hit');
+    const toN = ev => { const r = svg.getBoundingClientRect(); const vx = (ev.clientX - r.left) / r.width * W; return Math.max(0, Math.min(xMax, Math.round((vx - L) / (W - L - R) * xMax / 5) * 5)); };
+    hit.addEventListener('pointermove', ev => showBeTip(toN(ev)));
+    hit.addEventListener('pointerdown', ev => showBeTip(toN(ev)));
+    hit.addEventListener('pointerleave', hideBeTip);
+    svg.addEventListener('focus', () => showBeTip(BE.focusN ?? Math.round(num(BE.vis[0] && BE.vis[0].beN, 100) / 5) * 5));
+    svg.addEventListener('blur', hideBeTip);
+    svg.addEventListener('keydown', ev => {
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); showBeTip(Math.max(0, Math.min(xMax, (BE.focusN ?? 0) + (ev.key === 'ArrowRight' ? 5 : -5)))); }
+      else if (ev.key === 'Escape') hideBeTip();
+    });
+  }
+  function escapeXml(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+  function showBeTip(n) {
+    const g = BE.geo; if (!g || !BE.vis.length) return;
+    BE.focusN = n; const i = BE.xs.indexOf(n); if (i < 0) return;
+    const cross = $('be-cross'); cross.setAttribute('x1', g.x(n)); cross.setAttribute('x2', g.x(n)); cross.setAttribute('visibility', 'visible');
+    $('be-dots').innerHTML = BE.vis.map(se => '<circle cx="' + g.x(n) + '" cy="' + g.y(se.vals[i]) + '" r="4.5" fill="' + se.color + '" stroke="var(--surface)" stroke-width="2"/>').join('');
+    const tip = $('be-tip'); tip.textContent = '';
+    const hd = document.createElement('div'); hd.className = 'hd'; hd.textContent = n + ' notti l’anno'; tip.appendChild(hd);
+    BE.vis.forEach(se => {
+      const row = document.createElement('div'); row.className = 'row';
+      const a = document.createElement('span'); const kk = document.createElement('i'); kk.className = 'key'; kk.style.color = se.color; a.append(kk, document.createTextNode(se.name));
+      const v = document.createElement('b'); v.textContent = signedEur(se.vals[i]); v.style.color = se.vals[i] >= 0 ? 'var(--gain)' : 'var(--loss)';
+      row.append(a, v); tip.appendChild(row);
+    });
+    tip.hidden = false;
+    const wrap = tip.parentElement.getBoundingClientRect(), r = $('be-chart').querySelector('svg').getBoundingClientRect();
+    const px = r.left - wrap.left + g.x(n) / g.W * r.width;
+    let left = px + 14; if (left + tip.offsetWidth > wrap.width - 8) left = px - 14 - tip.offsetWidth;
+    tip.style.left = Math.max(8, left) + 'px'; tip.style.top = (r.top - wrap.top + r.height * 0.12) + 'px';
+  }
+  let beW = 0; window.addEventListener('resize', () => { const w = $('be-chart').clientWidth; if (BE.series.length && Math.abs(w - beW) > 24) { beW = w; drawBreakEven(); } });
+  function hideBeTip() { $('be-tip').hidden = true; const c = $('be-cross'); if (c) c.setAttribute('visibility', 'hidden'); const d = $('be-dots'); if (d) d.innerHTML = ''; }
+
+  // ---------- bargaining: highest price that still beats the ETF at a fixed number of nights ----------
+  function renderBid() {
+    const zoneMode = st.bidMode !== 'fixed';
+    const n = Math.max(0, Math.min(365, Math.round(num(st.fixNights, 80))));
+    $('bid-val').textContent = n + ' notti'; $('bid-range').value = Math.min(250, n); $('bid-num').value = n;
+    document.querySelectorAll('[data-bid]').forEach(b => b.setAttribute('aria-pressed', String(n === num(b.dataset.bid))));
+    $('bid-zone').setAttribute('aria-pressed', String(zoneMode)); $('bid-fixed').setAttribute('aria-pressed', String(!zoneMode));
+    $('bid-fixed-ctl').hidden = zoneMode; $('bid-zone-hint').hidden = !zoneMode;
+    const modeTxt = st.compare === 'cash' ? 'tutte in contanti' : st.compare === 'cap' ? 'contante fino alla soglia di ' + eur(st.cap) : 'anticipo in proporzione al simulatore';
+    $('bid-intro').textContent = (zoneMode ? 'Per ogni casa, con le notti medie della sua zona, ' : 'Fissa quante notti l’anno pensi di affittare: per ogni casa ')
+      + 'trovi il prezzo più alto che puoi pagare perché a fine periodo valga più degli stessi soldi messi nell’ETF. '
+      + 'Ogni casa usa il suo € a notte, le ipotesi sopra e il finanziamento scelto nel confronto (' + modeTxt + ').';
+    const fam = st.famWeeks > 0 ? st.famNights : 0;
+    $('bid-note').textContent = 'Il prezzo massimo è arrotondato per difetto a 500 € e ricalcola su quel prezzo imposte, notaio, agenzia e allestimento.'
+      + (fam ? ' Come nel simulatore, il calcolo toglie già le ' + fam + ' notti d’agosto della famiglia.' : '')
+      + (st.compare !== 'cash' ? ' Con un mutuo, a chi vive all’estero le banche italiane di solito finanziano al massimo il 60% del valore.' : '');
+
+    const isCustom = h => h.id === CUSTOM.id;
+    const list = ready().length ? ready() : [currentHouse()];
+    const rows = list.map(h => {
+      const ask = isCustom(h) ? st.price : num(h.price);
+      const zn = zoneMode ? zoneNightsFor(h) : null; const nn = zn ? zn.nights : n;
+      const base = params(isCustom(h) ? { nights: nn } : { nights: nn, adr: eff(h, 'adr') });
+      const ratioSim = st.price > 0 ? Math.min(1, st.down / st.price) : 1;
+      const downAt = isCustom(h) ? (pr => pr * ratioSim) : downRule(h);
+      const atAsk = simulate(h, Object.assign({}, base, { price: ask, down: downAt(ask) })).diff;
+      return { h, ask, n: nn, zn, base, downAt, atAsk, mp: maxPrice(h, base, downAt, ask) };
+    });
+    const cut = r => r.mp.none ? Infinity : r.mp.above ? -Infinity : (r.ask - r.mp.price) / r.ask;
+    rows.sort((a, b) => cut(a) - cut(b));
+
+    // one-sentence answer
+    const v = $('bid-verdict'); v.textContent = zoneMode ? 'Con le notti medie della zona: ' : 'Con ' + n + ' notti l’anno: ';
+    rows.forEach((r, i) => {
+      if (i) v.append('; ');
+      const nm = document.createElement('b'); nm.textContent = shortName(r.h); v.appendChild(nm);
+      if (zoneMode) v.append(' (' + r.n + ' notti)');
+      if (r.mp.none) v.append(' non batte l’ETF a nessun prezzo');
+      else if (r.mp.above) v.append(' batte l’ETF a qualsiasi prezzo realistico');
+      else {
+        const pr = document.createElement('b'); pr.textContent = eur(r.mp.price);
+        if (r.mp.price >= r.ask) v.append(' batte l’ETF già al prezzo richiesto, anche pagandola fino a ', pr);
+        else v.append(' conviene se la paghi al massimo ', pr, ' (' + Math.ceil(cut(r) * 100) + '% sotto il richiesto)');
+      }
+    });
+    v.append('.');
+
+    const body = $('bid-body'); body.textContent = '';
+    rows.forEach(r => {
+      const tr = document.createElement('tr'); if (r.h.id === st.houseId) tr.className = 'active';
+      const cell = () => { const c = document.createElement('td'); tr.appendChild(c); return c; };
+      const sub = (c, t) => { const s = document.createElement('span'); s.className = 'sub'; s.textContent = t; c.appendChild(s); };
+      const c0 = cell(); const b0 = document.createElement('b'); b0.textContent = r.h.name || 'Annuncio'; c0.appendChild(b0); sub(c0, r.n + ' notti × ' + eur(r.base.adr) + (r.zn ? ' · media ' + r.zn.label : ''));
+      cell().textContent = eur(r.ask);
+      const c2 = cell(); const pl = document.createElement('span'); pl.className = 'pill ' + (r.atAsk >= 0 ? 'gain' : 'loss'); pl.textContent = signedEur(r.atAsk); c2.appendChild(pl); sub(c2, 'divario con l’ETF');
+      const c3 = cell(), c4 = cell();
+      if (r.mp.none) { c3.textContent = 'nessuno'; sub(c3, 'con ' + r.n + ' notti gli affitti non coprono i costi'); c4.textContent = '—'; }
+      else if (r.mp.above) { c3.textContent = 'oltre ' + eur(r.mp.above); c4.textContent = 'nessuno sconto'; }
+      else {
+        const b3 = document.createElement('b'); b3.textContent = eur(r.mp.price); c3.appendChild(b3); sub(c3, 'pareggio con l’ETF');
+        if (r.mp.price < r.ask) { const b4 = document.createElement('b'); b4.textContent = '−' + eur(r.ask - r.mp.price); c4.appendChild(b4); sub(c4, Math.ceil(cut(r) * 100) + '% in meno del richiesto'); }
+        else { c4.textContent = 'nessuno sconto'; sub(c4, 'margine di ' + eur(r.mp.price - r.ask) + ' sul prezzo'); }
+      }
+      const c5 = cell();
+      if (r.mp.price) {
+        const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = 'Simula'; bt.setAttribute('aria-label', 'Simula ' + (r.h.name || 'annuncio') + ' a ' + eur(r.mp.price) + ' con ' + r.n + ' notti');
+        bt.addEventListener('click', () => {
+          st.houseId = r.h.id; st.nights = r.n; st.adr = r.base.adr; st.price = r.mp.price; st.down = Math.round(Math.min(r.mp.price, r.downAt(r.mp.price)));
+          remember(); st.touched = true; save(); fillSelect(); syncInputs(); renderAll(); window.scrollTo({ top: 0, behavior: smooth() });
+        });
+        c5.appendChild(bt);
+      }
+      body.appendChild(tr);
+    });
+  }
+  const setBid = v => { st.fixNights = Math.max(0, Math.min(365, Math.round(num(v, 80)))); st.bidMode = 'fixed'; save(); renderBid(); };
+  $('bid-zone').addEventListener('click', () => { st.bidMode = 'zone'; save(); renderBid(); });
+  $('bid-fixed').addEventListener('click', () => { st.bidMode = 'fixed'; save(); renderBid(); });
+  $('bid-range').addEventListener('input', () => setBid($('bid-range').value));
+  $('bid-num').addEventListener('change', () => setBid($('bid-num').value));
+  document.querySelectorAll('[data-bid]').forEach(b => b.addEventListener('click', () => setBid(b.dataset.bid)));
+
+  // ---------- costs panel: switch cost groups off, change amounts, see how they were estimated ----------
+  function renderCosts() {
+    const h = currentHouse();
+    // amounts as if every cost were on, so a switched-off one still shows what it would cost
+    const keep = st.costOff; st.costOff = {}; const full = simulate(h, params()); st.costOff = keep;
+    $('costs-house').textContent = h.id === CUSTOM.id ? 'la casa personalizzata' : '«' + (h.name || 'la casa scelta') + '»';
+    const set = (k, txt, title) => { $('ca-' + k).textContent = txt; $('ca-' + k).title = title || ''; };
+    set('buy', eur(full.bc.registro + full.bc.notary + full.bc.agency + full.mortCosts),
+      'Registro ' + eur(full.bc.registro) + ', notaio ' + eur(full.bc.notary) + ', agenzia ' + eur(full.bc.agency) + (full.mortCosts ? ', mutuo ' + eur(full.mortCosts) : ''));
+    set('furnish', eur(full.bc.furnish));
+    set('renewal', eur(full.renewal) + ' l’anno');
+    set('fixed', eur(full.fixedC) + ' l’anno');
+    set('imu', eur(full.imu) + ' l’anno', full.renditaEstimated ? 'Rendita catastale stimata dal prezzo: l’annuncio non la indica' : '');
+    set('maint', eur(full.maintY1) + ' l’anno');
+    set('sell', eur(full.sellEnd));
+    document.querySelectorAll('[data-cost]').forEach(cb => { const k = cb.dataset.cost; cb.checked = !costOff(k); $('cr-' + k).classList.toggle('off', costOff(k)); });
+    document.querySelectorAll('[data-g]').forEach(inp => { if (document.activeElement !== inp) inp.value = +cnum(inp.dataset.g).toFixed(2); });
+    document.querySelectorAll('[data-h]').forEach(inp => { if (document.activeElement !== inp) inp.value = +hc(h, inp.dataset.h).toFixed(2); });
+  }
+  const costsChanged = () => { save(); renderAll(); };
+  document.querySelectorAll('.cm-edit').forEach(b => b.addEventListener('click', () => {
+    const body = $(b.getAttribute('aria-controls')); const open = body.hidden; body.hidden = !open; b.setAttribute('aria-expanded', String(open));
+    b.textContent = open ? 'chiudi' : 'modifica'; if (open) { const f = body.querySelector('input'); if (f) f.focus(); }
+  }));
+  document.querySelectorAll('[data-cost]').forEach(cb => cb.addEventListener('change', () => {
+    const k = cb.dataset.cost; if (cb.checked) delete st.costOff[k]; else st.costOff[k] = true; $('costs-status').textContent = ''; costsChanged();
+  }));
+  document.querySelectorAll('[data-g]').forEach(inp => inp.addEventListener('change', () => {
+    const k = inp.dataset.g; st[k] = Math.max(0, num(inp.value, COST_BASE[k])); costsChanged();
+  }));
+  document.querySelectorAll('[data-h]').forEach(inp => inp.addEventListener('change', () => {
+    const h = currentHouse(), k = inp.dataset.h, v = num(inp.value, NaN);
+    const o = Object.assign({}, st.costPer[h.id] || {});
+    if (!Number.isFinite(v) || Math.max(0, v) === num(h[k], COST_DEF[k])) delete o[k]; else o[k] = Math.max(0, v);
+    if (Object.keys(o).length) st.costPer[h.id] = o; else delete st.costPer[h.id];
+    costsChanged();
+  }));
+  $('costs-reset').addEventListener('click', () => {
+    st.costOff = {}; Object.assign(st, COST_BASE); st.costPer = {};
+    $('costs-status').textContent = 'Costi riportati alle stime di partenza per tutte le case.'; costsChanged();
+  });
+
+  function renderAll() { renderSim(); renderCosts(); renderCompare(); renderBreakEven(); renderBid(); }
+
+  // ---------- input wiring ----------
+  const onChange = (fn) => () => { fn(); remember(); st.touched = true; syncInputs(); save(); renderAll(); };
+  els.sel.addEventListener('change', onChange(() => { const h = houseById(els.sel.value); if (h) loadHouse(h); }));
+  els.priceR.addEventListener('input', onChange(() => { const r = st.price ? st.down / st.price : 1; st.price = num(els.priceR.value); st.down = Math.round(st.price * r / 100) * 100; }));
+  els.priceN.addEventListener('change', onChange(() => { const r = st.price ? st.down / st.price : 1; st.price = Math.max(1000, num(els.priceN.value, st.price)); st.down = Math.round(st.price * r / 100) * 100; }));
+  els.cap.addEventListener('change', onChange(() => { st.cap = Math.max(0, num(els.cap.value, st.cap)); st.down = Math.round(downForCap(currentHouse(), st.price, st.cap)); }));
+  $('cap-apply').addEventListener('click', onChange(() => { st.down = Math.round(downForCap(currentHouse(), st.price, st.cap)); }));
+  els.downR.addEventListener('input', onChange(() => { st.down = Math.min(st.price, num(els.downR.value)); }));
+  els.downN.addEventListener('change', onChange(() => { st.down = Math.min(st.price, Math.max(0, num(els.downN.value, st.down))); }));
+  document.querySelectorAll('[data-down]').forEach(b => b.addEventListener('click', onChange(() => { st.down = Math.round(st.price * num(b.dataset.down)); })));
+  document.querySelectorAll('[data-nights]').forEach(b => b.addEventListener('click', onChange(() => { st.nights = num(b.dataset.nights, 60); })));
+  els.yearsR.addEventListener('input', onChange(() => { st.years = num(els.yearsR.value, 20); }));
+  els.rate.addEventListener('change', onChange(() => { st.rate = Math.max(0, num(els.rate.value, BASE.rate)); }));
+  els.adr.addEventListener('change', onChange(() => { st.adr = Math.max(0, num(els.adr.value, 100)); }));
+  els.nightsR.addEventListener('input', onChange(() => { st.nights = num(els.nightsR.value, 60); }));
+  [['stock', 'stockRet'], ['growth', 'growth'], ['etftax', 'etfTax'], ['cg', 'cgTax'], ['fam', 'famWeeks'], ['week', 'weekValue'], ['famn', 'famNights'], ['varp', 'varPct'], ['ret', 'taxReturn'], ['prog', 'chProg']].forEach(([k, key]) =>
+    els[k].addEventListener('change', onChange(() => { st[key] = num(els[k].value, BASE[key]); })));
+  $('reset-btn').addEventListener('click', onChange(() => { Object.assign(st, BASE); const h = currentHouse(); st.adr = num(h.adr, 100); st.nights = num(h.nights, 60); }));
+  ['cap', 'cash', 'loan'].forEach(m => $('cmp-' + m).addEventListener('click', () => { st.compare = m; save(); renderCompare(); renderBreakEven(); renderBid(); }));
+  $('own-reset').addEventListener('click', () => { onChange(() => { delete st.per[currentHouse().id]; syncFromHouse(); })(); els.sel.focus(); });
+
+  // ---------- first frame ----------
+  // The shared ads arrive later: keep the saved house id until they do (the page shows the manual house meanwhile).
+  fillSelect(); syncInputs(); renderAll();
+
+  // ---------- shared data: the houses in data/houses.json (kept up to date by casabot), the page's settings in data/site.json ----------
+  const fmtDate = v => { const d = new Date(v); return isNaN(d) ? '' : d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }); };
+  const getJson = async (path) => { const r = await fetch(path, { cache: 'no-cache' }); if (!r.ok) throw new Error(path + ': ' + r.status); return r.json(); };
+  (async () => {
+    try { site = await getJson('data/site.json'); } catch (e) { site = {}; }
+    setupProposals();
+    try {
+      const data = await getJson('data/houses.json');
+      const list = Array.isArray(data) ? data : Array.isArray(data && data.houses) ? data.houses : [];
+      houses = list.filter(h => h && typeof h === 'object' && typeof h.id === 'string' && h.id);
+      loading = false;
+      const todoCount = houses.filter(h => !isComplete(h)).length;
+      $('list-status').textContent = houses.length ? houses.length + (houses.length === 1 ? ' casa' : ' case') + ' nel confronto'
+        + (todoCount ? ', di cui ' + todoCount + ' da completare' : '') + (data && data.updatedAt && fmtDate(data.updatedAt) ? ' · aggiornato il ' + fmtDate(data.updatedAt) : '') + '.' : '';
+      const r = ready();
+      if (!st.touched && r.length) loadHouse(st.houseId !== CUSTOM.id && houseById(st.houseId) ? houseById(st.houseId) : r[0]);
+      else if (!houseById(st.houseId)) { if (r[0]) loadHouse(r[0]); }
+      else if (migrateOwn) { migrateOwn = false; remember(); save(); }
+      else syncFromHouse();
+      fillSelect(); syncInputs(); renderAll();
+    } catch (e) {
+      loading = false;
+      $('list-status').textContent = 'Non riesco a caricare le case in questo momento: il simulatore qui sopra funziona comunque con valori manuali.';
+      renderCompare(); renderBreakEven(); renderBid();
+    }
+  })();
+
+  // ---------- proposals: the link goes to the page's Telegram bot (or by email); whoever runs the page decides ----------
+  // Known sites travel as a short code in the Telegram start parameter (max 64 characters: letters, digits, _ and -).
+  const PROPOSAL_SITES = [
+    { code: 'imm', re: /^https:\/\/(?:www\.)?immobiliare\.it\/annunci\/(\d{5,12})(?:[/?#]|$)/i },
+    { code: 'ide', re: /^https:\/\/(?:www\.)?idealista\.it\/immobile\/(\d{5,12})(?:[/?#]|$)/i },
+    { code: 'cas', re: /^https:\/\/(?:www\.)?casa\.it\/immobili\/(\d{5,12})(?:[/?#]|$)/i },
+  ];
+  const proposalCode = url => { for (const p of PROPOSAL_SITES) { const m = url.match(p.re); if (m) return p.code + '_' + m[1]; } return null; };
+  const validBot = () => typeof site.telegramBot === 'string' && /^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(site.telegramBot) ? site.telegramBot : null;
+  const validMail = () => typeof site.proposalEmail === 'string' && /^[^@\s"<>]+@[^@\s"<>]+\.[a-z]{2,}$/i.test(site.proposalEmail) ? site.proposalEmail : null;
+  const pSay = t => { $('p-status').textContent = t; };
+  function setupProposals() {
+    const bot = validBot(), mail = validMail();
+    $('p-tg').hidden = !bot; $('p-mail').hidden = !mail;
+    if (!bot && mail) $('p-mail').className = 'primary';
+    if (!bot && !mail) { $('p-intro').textContent = 'Le proposte non sono ancora attive: torna a trovarci.'; $('p-url').disabled = true; $('p-hint').hidden = true; }
+  }
+  function proposalUrl() {
+    const url = $('p-url').value.trim();
+    if (!/^https:\/\/[^\s]+\.[^\s]+$/i.test(url)) { pSay('Incolla il link completo dell’annuncio: inizia con https://'); $('p-url').focus(); return null; }
+    return url;
+  }
+  function sendTelegram() {
+    const url = proposalUrl(), bot = validBot(); if (!url || !bot) return;
+    const code = proposalCode(url);
+    window.open('https://t.me/' + bot + '?start=' + (code || 'proponi'), '_blank', 'noopener');
+    if (!code && navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+    pSay(code ? 'Si apre Telegram: premi «Avvia» e la proposta parte. Nella chat puoi aggiungere una nota.'
+      : 'Si apre Telegram: premi «Avvia», poi incolla il link nella chat (l’ho copiato io).');
+  }
+  $('p-form').addEventListener('submit', e => { e.preventDefault(); if (validBot()) sendTelegram(); else if (validMail()) $('p-mail').click(); });
+  $('p-mail').addEventListener('click', () => {
+    const url = proposalUrl(), mail = validMail(); if (!url || !mail) return;
+    location.href = 'mailto:' + mail + '?subject=' + encodeURIComponent('Proposta casa: ' + url)
+      + '&body=' + encodeURIComponent(url + '\n\nPerché mi piace (facoltativo):\n');
+    pSay('Si apre la tua posta con il messaggio già scritto: controlla e premi Invia.');
+  });
+})();
+</script>
+</body>
+</html>
