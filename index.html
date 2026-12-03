@@ -1060,7 +1060,10 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
       $('list-status').textContent = houses.length ? houses.length + (houses.length === 1 ? ' casa' : ' case') + ' nel confronto'
         + (todoCount ? ', di cui ' + todoCount + ' da completare' : '') + (data && data.updatedAt && fmtDate(data.updatedAt) ? ' · aggiornato il ' + fmtDate(data.updatedAt) : '') + '.' : '';
       const r = ready();
-      if (!st.touched && r.length) loadHouse(st.houseId !== CUSTOM.id && houseById(st.houseId) ? houseById(st.houseId) : r[0]);
+      // ?casa=<id>: a link from casabot opens the page on that house (the viewer's own values for it are kept)
+      let wanted = null; try { wanted = new URLSearchParams(location.search).get('casa'); } catch (e) {}
+      if (wanted && st.houseId !== wanted && houseById(wanted)) { loadHouse(houseById(wanted)); st.touched = true; save(); }
+      else if (!st.touched && r.length) loadHouse(st.houseId !== CUSTOM.id && houseById(st.houseId) ? houseById(st.houseId) : r[0]);
       else if (!houseById(st.houseId)) { if (r[0]) loadHouse(r[0]); }
       else if (migrateOwn) { migrateOwn = false; remember(); save(); }
       else syncFromHouse();
