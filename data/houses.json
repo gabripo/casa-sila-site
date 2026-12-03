@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-03T11:43:56Z",
+ "updatedAt": "2026-12-03T12:02:41Z",
  "houses": [
   {
    "id": "kfe5kmwdxqgsq1pz1u4w",
@@ -135,6 +135,32 @@
    "sqm": 55,
    "url": "https://www.immobiliare.it/annunci/96404330/",
    "zone": "viale della Repubblica, Camigliatello Silano, Spezzano della Sila"
+  },
+  {
+   "id": "nuc51291f3af1",
+   "name": "Trilocale a Camigliatello · 81 m²",
+   "url": "https://www.nuovacasaimmobiliare.it/property/camigliatello-contrada-federici-a-pochi-minuti-dal-corso-principale/",
+   "zone": "Camigliatello",
+   "price": 35000,
+   "sqm": 81,
+   "bedrooms": 2,
+   "beds": 0,
+   "baths": 1,
+   "adr": 120,
+   "nights": 80,
+   "rendita": 0,
+   "agencyPct": 3,
+   "fixedCosts": 1300,
+   "furnish": 1500,
+   "renewal": 600,
+   "cedolare": 21,
+   "ltYears": 0,
+   "ltRent": 0,
+   "notes": "Dall’annuncio: 3º piano su 3, senza ascensore · arredato · buono/abitabile · classe energetica g · giardino",
+   "estimated": true,
+   "incomplete": false,
+   "createdAt": "2026-12-03T12:02:41Z",
+   "source": "link"
   }
  ]
 }
