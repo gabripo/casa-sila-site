@@ -188,8 +188,10 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
         <div class="own" id="own-box" hidden>
           <span id="own-text"></span>
           <div class="own-acts">
+            <button type="button" id="own-share" hidden>Proponi per tutti</button>
             <button type="button" id="own-reset">Torna ai valori dell’annuncio</button>
           </div>
+          <p class="status" id="own-status" role="status" aria-live="polite"></p>
         </div>
       </div>
       <div class="field">
@@ -342,7 +344,7 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
             </div>
           </li>
         </ul>
-        <div class="cm-foot"><button type="button" id="costs-reset">Ripristina i costi stimati</button><span class="status" id="costs-status" role="status"></span></div>
+        <div class="cm-foot"><button type="button" id="costs-share" hidden>Proponi i costi di questa casa per tutti</button><button type="button" id="costs-reset">Ripristina i costi stimati</button><span class="status" id="costs-status" role="status"></span></div>
       </div>
     </div>
   </section>
@@ -462,7 +464,7 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
         <button type="button" id="p-mail" hidden>Invia per email</button>
         <span class="status" id="p-status" role="status" aria-live="polite"></span>
       </div>
-      <p class="hint" id="p-hint">Con Telegram si apre la chat con il bot della pagina: premi «Avvia» e la proposta parte. Con l'email si apre la tua posta con il messaggio già scritto. Vanno bene i link di immobiliare.it, idealista, casa.it e subito.it.</p>
+      <p class="hint" id="p-hint">Con Telegram si apre la chat con il bot della pagina: premi «Avvia» e la proposta parte. Con l'email si apre la tua posta con il messaggio già scritto. Vanno bene i link di immobiliare.it, idealista, casa.it e subito.it. Per correggere una casa già nel confronto (valore, notti, € a notte, costi) cambia i valori nel simulatore e premi «Proponi per tutti»; per toglierla, «Proponi di togliere» nella tabella.</p>
     </form>
   </section>
 
@@ -565,8 +567,48 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
     const box = $('own-box'); const d = h.id === CUSTOM.id ? {} : ownDiff(h); const keys = OWN_KEYS.filter(k => d[k] !== undefined);
     box.hidden = !keys.length; if (!keys.length) return;
     $('own-text').textContent = 'Per questa casa usi valori tuoi: ' + keys.map(k => OWN_LABEL[k](d[k]) + ' (annuncio: ' + OWN_LABEL[k](adVal(h, k)) + ')').join(', ')
-      + '. Valgono anche nel confronto qui sotto e li vedi solo tu.';
+      + '. Valgono anche nel confronto qui sotto e li vedi solo tu' + (shareBot() ? ', finché non li proponi per tutti.' : '.');
   }
+
+  // ---------- proposing a change for everyone: casabot (the page's Telegram bot) asks whoever runs the page to approve it ----------
+  // The change travels in the bot's start parameter (max 64 characters: letters, digits, _ and -): m_<house id>_<code><value>…
+  const EDIT_CODES = { price: 'p', nights: 'n', adr: 'a', fixedCosts: 'f', furnish: 'u', renewal: 'r', agencyPct: 'g' };
+  const COST_KEYS = ['fixedCosts', 'furnish', 'renewal', 'agencyPct'];
+  function shareBot() { return typeof site.telegramBot === 'string' && /^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(site.telegramBot) ? site.telegramBot : null; }
+  function editChanges(h) {
+    if (!h || h.id === CUSTOM.id) return {};
+    const out = Object.assign({}, ownDiff(h)); const c = st.costPer[h.id] || {};
+    COST_KEYS.forEach(k => { const v = num(c[k], NaN); if (Number.isFinite(v) && v !== num(h[k], COST_DEF[k])) out[k] = v; });
+    return out;
+  }
+  function editPayload(h, ch) {
+    if (!/^[a-z0-9_]{3,40}$/.test(h.id)) return null;
+    let enc = '';
+    Object.keys(EDIT_CODES).forEach(k => { if (ch[k] === undefined) return; const v = Math.round(k === 'agencyPct' ? ch[k] * 10 : ch[k]); if (v >= 0) enc += EDIT_CODES[k] + v; });
+    const p = 'm_' + h.id + '_' + enc;
+    return enc && p.length <= 64 ? p : null;
+  }
+  function proposeEdit(say) {
+    const h = currentHouse(), bot = shareBot(), ch = editChanges(h);
+    if (!bot || !Object.keys(ch).length) return;
+    const p = editPayload(h, ch);
+    if (!p) { say('Troppe modifiche per un solo messaggio: riporta ai valori dell’annuncio una parte (per esempio i costi), proponi il resto, poi riprova.'); return; }
+    window.open('https://t.me/' + bot + '?start=' + p, '_blank', 'noopener');
+    say('Si apre Telegram: premi «Avvia» e la proposta parte. Se viene approvata, la vedono tutti.');
+  }
+  function proposeRemoval(h) {
+    const bot = shareBot();
+    if (!bot || !/^[a-z0-9_]{3,60}$/.test(h.id)) return;
+    if (!confirm('Proporre di togliere «' + (h.name || 'questa casa') + '» dal confronto per tutti? Chi gestisce la pagina deve approvare.')) return;
+    window.open('https://t.me/' + bot + '?start=x_' + h.id, '_blank', 'noopener');
+  }
+  function renderShare() {
+    const bot = shareBot(), ks = Object.keys(editChanges(currentHouse()));
+    $('own-share').hidden = !(bot && ks.some(k => OWN_KEYS.includes(k)));
+    $('costs-share').hidden = !(bot && ks.some(k => COST_KEYS.includes(k)));
+  }
+  $('own-share').addEventListener('click', () => proposeEdit(t => { $('own-status').textContent = t; }));
+  $('costs-share').addEventListener('click', () => proposeEdit(t => { $('costs-status').textContent = t; }));
 
   function renderSim() {
     const h = currentHouse();
@@ -704,6 +746,10 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
       const bSim = document.createElement('button'); bSim.type = 'button'; bSim.textContent = 'Simula';
       bSim.addEventListener('click', () => { loadHouse(h); st.touched = true; save(); fillSelect(); syncInputs(); renderAll(); window.scrollTo({ top: 0, behavior: smooth() }); });
       acts.appendChild(bSim);
+      if (shareBot()) {
+        const bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'danger'; bDel.textContent = 'Proponi di togliere';
+        bDel.addEventListener('click', () => proposeRemoval(h)); acts.appendChild(bDel);
+      }
       td(acts);
       body.appendChild(tr);
     });
@@ -1018,7 +1064,7 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
     $('costs-status').textContent = 'Costi riportati alle stime di partenza per tutte le case.'; costsChanged();
   });
 
-  function renderAll() { renderSim(); renderCosts(); renderCompare(); renderBreakEven(); renderBid(); }
+  function renderAll() { renderSim(); renderCosts(); renderCompare(); renderBreakEven(); renderBid(); renderShare(); }
 
   // ---------- input wiring ----------
   const onChange = (fn) => () => { fn(); remember(); st.touched = true; syncInputs(); save(); renderAll(); };
