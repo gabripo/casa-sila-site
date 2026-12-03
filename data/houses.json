@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-03T12:02:41Z",
+ "updatedAt": "2026-12-03T12:03:41Z",
  "houses": [
   {
    "id": "kfe5kmwdxqgsq1pz1u4w",
@@ -160,6 +160,32 @@
    "estimated": true,
    "incomplete": false,
    "createdAt": "2026-12-03T12:02:41Z",
+   "source": "link"
+  },
+  {
+   "id": "galag2_2167",
+   "name": "Appartamento a Camigliatello centro · 55 m²",
+   "url": "https://gallocase.com/annunci/appartamento-in-vendita-a-spezzano-della-sila-55mq-ag2-2167/",
+   "zone": "Viale della Repubblica, Camigliatello centro, in vendita a Spezzano della Sila, 55mq AG2-2167",
+   "price": 40000,
+   "sqm": 55,
+   "bedrooms": 2,
+   "beds": 0,
+   "baths": 1,
+   "adr": 125,
+   "nights": 85,
+   "rendita": 0,
+   "agencyPct": 3,
+   "fixedCosts": 1300,
+   "furnish": 1500,
+   "renewal": 600,
+   "cedolare": 21,
+   "ltYears": 0,
+   "ltRent": 0,
+   "notes": "Dall’annuncio: seminterrato · arredato · riscaldamento autonomo · classe energetica g",
+   "estimated": true,
+   "incomplete": false,
+   "createdAt": "2026-12-03T12:03:41Z",
    "source": "link"
   }
  ]
