@@ -195,6 +195,15 @@ body:not(.simple) .simple-only { display: none !important; }
 .s-lines li { display: grid; grid-template-columns: 1em minmax(0, 1fr); gap: 4px; }
 .s-lines li::before { content: "•"; color: var(--muted); }
 .s-card .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.s-where { display: grid; gap: 2px; font-size: .9rem; }
+.s-where .hint { font-size: .82rem; }
+.s-price { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.s-price > div { background: var(--sunk); padding: 8px 10px; display: grid; gap: 2px; align-content: start; }
+.s-price span { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-weight: 700; }
+.s-price b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.s-price .ok b { color: var(--gain); }
+.s-price .no-way b { color: var(--loss); }
+.s-price p { grid-column: 1 / -1; background: var(--surface); padding: 6px 10px; font-size: .85rem; color: var(--muted); }
 footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-width: 80ch; }
 @media (prefers-reduced-motion: no-preference) { button, .chip { transition: border-color .15s, background .15s; } }
 </style>
@@ -1163,27 +1172,53 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
       if (safeUrl) { const a = el('a', '', h.name || 'Annuncio'); a.href = safeUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; box.appendChild(a); }
       else box.appendChild(el('b', '', h.name || 'Annuncio'));
       const facts = [num(h.price) ? eur(num(h.price)) : null, num(h.sqm) ? num(h.sqm) + ' m²' : null,
-        num(h.bedrooms) ? num(h.bedrooms) + (num(h.bedrooms) === 1 ? ' camera' : ' camere') : null, typeof h.zone === 'string' ? h.zone.split(',')[0] : null].filter(Boolean);
+        num(h.bedrooms) ? num(h.bedrooms) + (num(h.bedrooms) === 1 ? ' camera' : ' camere') : null].filter(Boolean);
       box.appendChild(el('span', 's-facts', facts.join(' · ')));
       return box;
     };
-    const card = (h, active) => { const li = el('li', 's-card' + (active ? ' active' : '')); const hd = el('div', 's-head'); hd.append(badge(h), nameBox(h)); li.appendChild(hd); return li; };
+    // where it is: the address, and how far its street is from the village's centre (worked out by casabot from OpenStreetMap)
+    const dist = km => km < 1 ? Math.max(50, Math.round(km * 1000 / 50) * 50) + ' m' : (Math.round(km * 10) / 10).toLocaleString('it-IT') + ' km';
+    const whereBox = h => {
+      const g = h.geo && typeof h.geo === 'object' ? h.geo : null;
+      const zone = typeof h.zone === 'string' ? h.zone.split(/,\s*(?:in vendita|\d+\s*mq)/i)[0].split(',').slice(0, 3).join(',').trim() : '';
+      const addr = (g && typeof g.address === 'string' && g.address !== g.village ? g.address : '') || zone || (g && g.village) || '';
+      const box = el('div', 's-where');
+      if (addr) box.appendChild(el('span', '', '📍 ' + addr));
+      if (g && typeof g.village === 'string') {
+        const km = num(g.km, NaN);
+        box.appendChild(el('span', 'hint', Number.isFinite(km)
+          ? (g.exact ? 'A ' + dist(km) + ' dal centro di ' + g.village + ', in linea d’aria.'
+                     : 'La via è a circa ' + dist(km) + ' dal centro di ' + g.village + ', in linea d’aria (il punto esatto dipende dal numero civico).')
+          : (g.address === g.village ? 'Distanza dal centro non nota: l’annuncio non dice la via.' : 'Distanza dal centro non nota: la via non è sulla mappa.')));
+      }
+      return box;
+    };
+    // the price to pay for the house to beat the ETF, next to the asking price
+    const priceBox = r => {
+      const box = el('div', 's-price');
+      const ask = el('div'); ask.append(el('span', '', 'Prezzo chiesto'), el('b', '', eur(r.p.price)));
+      const top = el('div'); top.appendChild(el('span', '', 'Conviene fino a'));
+      let say;
+      if (r.mp.none) { top.className = 'no-way'; top.appendChild(el('b', '', 'nessun prezzo')); say = 'Con ' + r.p.nights + ' notti l’anno gli affitti non bastano a battere l’ETF.'; }
+      else if (r.mp.above) { top.className = 'ok'; top.appendChild(el('b', '', 'oltre ' + eur(r.mp.above))); say = 'Batte l’ETF a qualsiasi prezzo realistico.'; }
+      else if (r.mp.price >= r.p.price) { top.className = 'ok'; top.appendChild(el('b', '', eur(r.mp.price))); say = 'Conviene già al prezzo chiesto, con un margine di ' + eur(r.mp.price - r.p.price) + '.'; }
+      else { top.className = 'no-way'; top.appendChild(el('b', '', eur(r.mp.price))); say = 'Offri al massimo ' + eur(r.mp.price) + ': ' + Math.ceil((r.p.price - r.mp.price) / r.p.price * 100) + '% sotto il chiesto.'; }
+      box.append(ask, top, el('p', '', say));
+      return box;
+    };
+    const card = (h, active) => { const li = el('li', 's-card' + (active ? ' active' : '')); const hd = el('div', 's-head'); hd.append(badge(h), nameBox(h)); li.append(hd, whereBox(h)); return li; };
     rows.forEach(r => {
       const li = card(r.h, r.h.id === st.houseId);
       const good = r.res.diff >= 0;
       const v = el('div', 's-verdict ' + (good ? 'gain' : 'loss'));
       v.append(el('strong', '', good ? 'La casa batte l’ETF' : 'Meglio l’ETF'),
         el('span', '', 'Dopo ' + r.res.horizon + ' anni avresti ' + eur(Math.abs(r.res.diff)) + (good ? ' in più' : ' in meno') + ' che con l’ETF.'));
-      li.appendChild(v);
+      li.append(v, priceBox(r));
       const lines = el('ul', 's-lines');
       const add = t => lines.appendChild(el('li', '', t));
       add('Affittata ' + r.p.nights + ' notti l’anno a ' + eur(r.p.adr) + ' a notte' + (r.zn ? ' (in zona la media è ' + r.zn.nights + ' notti).' : '.'));
       if (r.beN === null) add('Anche affittandola tutto l’anno non arriva all’ETF.');
       else { const need = Math.ceil(r.beN); add(need <= r.p.nights ? 'Per pareggiare bastano ' + need + ' notti l’anno.' : 'Per pareggiare servirebbero ' + need + ' notti l’anno, ' + (need - r.p.nights) + ' in più.'); }
-      if (r.mp.none) add('Con queste notti non batte l’ETF a nessun prezzo.');
-      else if (r.mp.above) add('Batte l’ETF anche a un prezzo molto più alto.');
-      else if (r.mp.price < r.p.price) add('Converrebbe pagandola al massimo ' + eur(r.mp.price) + ', ' + Math.ceil((r.p.price - r.mp.price) / r.p.price * 100) + '% sotto il prezzo chiesto.');
-      else add('Conviene già al prezzo chiesto: anche pagandola fino a ' + eur(r.mp.price) + '.');
       if (r.own) add('Per questa casa usi valori tuoi, cambiati nel simulatore.');
       li.appendChild(lines);
       const acts = el('div', 'acts'); const b = el('button', '', 'Apri nel simulatore'); b.type = 'button';
