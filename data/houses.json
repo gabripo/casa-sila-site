@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-07T17:45:44Z",
+ "updatedAt": "2026-12-07T17:54:59Z",
  "houses": [
   {
    "id": "dv2bx9vqh1pn88s0hphh",
@@ -26,7 +26,15 @@
    "source": "artifact",
    "sqm": 57,
    "url": "https://www.immobiliare.it/annunci/126969191/",
-   "zone": "via Napoli 18, Camigliatello Silano, Spezzano della Sila"
+   "zone": "via Napoli 18, Camigliatello Silano, Spezzano della Sila",
+   "geo": {
+    "village": "Camigliatello Silano",
+    "address": "Via Napoli 18, Camigliatello Silano",
+    "km": 1.72,
+    "exact": false,
+    "lat": 39.34298,
+    "lon": 16.42462
+   }
   },
   {
    "id": "ubgy9n8bhb3n0pfflc3q",
@@ -53,7 +61,15 @@
    "source": "artifact",
    "sqm": 55,
    "url": "https://www.immobiliare.it/annunci/96404330/",
-   "zone": "viale della Repubblica, Camigliatello Silano, Spezzano della Sila"
+   "zone": "viale della Repubblica, Camigliatello Silano, Spezzano della Sila",
+   "geo": {
+    "village": "Camigliatello Silano",
+    "address": "Viale della Repubblica, Camigliatello Silano",
+    "km": 0.1,
+    "exact": false,
+    "lat": 39.33981,
+    "lon": 16.44304
+   }
   },
   {
    "id": "nuc51291f3af1",
@@ -79,7 +95,13 @@
    "estimated": true,
    "incomplete": false,
    "createdAt": "2026-12-03T12:02:41Z",
-   "source": "link"
+   "source": "link",
+   "geo": {
+    "village": "Camigliatello Silano",
+    "address": "Contrada Federici, Camigliatello Silano",
+    "km": null,
+    "exact": false
+   }
   },
   {
    "id": "galag2_2167",
@@ -105,7 +127,15 @@
    "estimated": true,
    "incomplete": false,
    "createdAt": "2026-12-03T12:03:41Z",
-   "source": "link"
+   "source": "link",
+   "geo": {
+    "village": "Camigliatello Silano",
+    "address": "Viale della Repubblica, Camigliatello Silano",
+    "km": 0.1,
+    "exact": false,
+    "lat": 39.33981,
+    "lon": 16.44304
+   }
   }
  ]
 }
