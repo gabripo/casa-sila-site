@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-07T21:06:24Z",
+ "updatedAt": "2026-12-07T21:11:28Z",
  "houses": [
   {
    "id": "ubgy9n8bhb3n0pfflc3q",
@@ -35,41 +35,6 @@
     "lat": 39.33981,
     "lon": 16.44304,
     "source": "street"
-   }
-  },
-  {
-   "id": "nuc51291f3af1",
-   "name": "Trilocale a Camigliatello · 81 m²",
-   "url": "https://www.nuovacasaimmobiliare.it/property/camigliatello-contrada-federici-a-pochi-minuti-dal-corso-principale/",
-   "zone": "Camigliatello",
-   "price": 35000,
-   "sqm": 81,
-   "bedrooms": 2,
-   "beds": 0,
-   "baths": 1,
-   "adr": 120,
-   "nights": 80,
-   "rendita": 0,
-   "agencyPct": 3,
-   "fixedCosts": 1300,
-   "furnish": 1500,
-   "renewal": 600,
-   "cedolare": 21,
-   "ltYears": 0,
-   "ltRent": 0,
-   "notes": "Dall’annuncio: 3º piano su 3, senza ascensore · arredato · buono/abitabile · classe energetica g · giardino",
-   "estimated": true,
-   "incomplete": false,
-   "createdAt": "2026-12-03T12:02:41Z",
-   "source": "link",
-   "geo": {
-    "village": "Camigliatello Silano",
-    "address": "Contrada Federici, Camigliatello Silano",
-    "km": 1.09,
-    "exact": true,
-    "lat": 39.33972,
-    "lon": 16.4315,
-    "source": "map"
    }
   }
  ]
