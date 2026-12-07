@@ -1,42 +1,6 @@
 {
- "updatedAt": "2026-12-07T18:05:17Z",
+ "updatedAt": "2026-12-07T21:06:24Z",
  "houses": [
-  {
-   "id": "dv2bx9vqh1pn88s0hphh",
-   "adr": 120,
-   "agencyPct": 0,
-   "autofilledAt": "2026-11-22T10:38:17.356Z",
-   "baths": 1,
-   "bedrooms": 2,
-   "beds": 0,
-   "cedolare": 21,
-   "createdAt": "2026-11-22T10:38:17.356Z",
-   "estimated": true,
-   "fixedCosts": 1300,
-   "furnish": 1500,
-   "incomplete": false,
-   "ltRent": 0,
-   "ltYears": 0,
-   "name": "Trilocale a Camigliatello · 57 m²",
-   "nights": 80,
-   "notes": "Dall’annuncio: 1º piano su 3 · arredato · riscaldamento autonomo · ottimo/ristrutturato · costruito nel 1960 · spazio verde, porticato comune, caminetto · nessuna spesa condominiale · vende un privato · Riscaldamento a stufa a pellet canalizzata. Ingresso indipendente, spazi comuni verde e portico. Da verificare: rendita, ascensore, classe energetica, letti extra (castello).",
-   "price": 39500,
-   "rendita": 0,
-   "renewal": 600,
-   "source": "artifact",
-   "sqm": 57,
-   "url": "https://www.immobiliare.it/annunci/126969191/",
-   "zone": "via Napoli 18, Camigliatello Silano, Spezzano della Sila",
-   "geo": {
-    "village": "Camigliatello Silano",
-    "address": "Via Napoli 18, Camigliatello Silano",
-    "km": 1.72,
-    "exact": false,
-    "lat": 39.34298,
-    "lon": 16.42462,
-    "source": "street"
-   }
-  },
   {
    "id": "ubgy9n8bhb3n0pfflc3q",
    "adr": 125,
