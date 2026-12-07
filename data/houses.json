@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-04T22:47:19Z",
+ "updatedAt": "2026-12-07T17:44:52Z",
  "houses": [
   {
    "id": "kfe5kmwdxqgsq1pz1u4w",
@@ -27,34 +27,6 @@
    "sqm": 79,
    "url": "https://www.immobiliare.it/annunci/134530643/",
    "zone": "via della Repubblica 93, Camigliatello Silano, Spezzano della Sila"
-  },
-  {
-   "id": "wkert9g9xemjdpcre6x4",
-   "adr": 160,
-   "agencyPct": 3,
-   "autofilledAt": "2026-11-12T11:32:58.780Z",
-   "baths": 2,
-   "bedrooms": 4,
-   "beds": 0,
-   "cedolare": 21,
-   "createdAt": "2026-11-12T11:32:58.780Z",
-   "estimated": true,
-   "fixedCosts": 1660,
-   "furnish": 1500,
-   "incomplete": false,
-   "ltRent": 0,
-   "ltYears": 0,
-   "name": "Appartamento a Camigliatello · 118 m²",
-   "nights": 70,
-   "notes": "Dall’annuncio: su più livelli su 3, senza ascensore · arredato · riscaldamento autonomo · buono/abitabile · classe energetica non classificabile · balcone, cantina, caminetto · condominio 30 €/mese · agenzia Gallo Case S.R.L. · Due livelli in complesso residenziale con parcheggio interno condominiale e tavernetta comune. Cucina a vista. Verificare rendita, APE e spese.",
-   "price": 100000,
-   "rendita": 0,
-   "renewal": 600,
-   "source": "artifact",
-   "sqm": 118,
-   "url": "https://www.immobiliare.it/annunci/132664862/",
-   "zone": "",
-   "editedAt": "2026-12-04T22:47:19Z"
   },
   {
    "id": "dv2bx9vqh1pn88s0hphh",
