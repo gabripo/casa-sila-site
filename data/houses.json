@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-07T17:45:28Z",
+ "updatedAt": "2026-12-07T17:45:44Z",
  "houses": [
   {
    "id": "dv2bx9vqh1pn88s0hphh",
@@ -27,33 +27,6 @@
    "sqm": 57,
    "url": "https://www.immobiliare.it/annunci/126969191/",
    "zone": "via Napoli 18, Camigliatello Silano, Spezzano della Sila"
-  },
-  {
-   "id": "ooxu7v7nowqbw43mctdc",
-   "adr": 145,
-   "agencyPct": 3,
-   "autofilledAt": "2026-11-22T11:17:38.398Z",
-   "baths": 1,
-   "bedrooms": 3,
-   "beds": 0,
-   "cedolare": 21,
-   "createdAt": "2026-11-22T11:17:38.398Z",
-   "estimated": true,
-   "fixedCosts": 1660,
-   "furnish": 1500,
-   "incomplete": false,
-   "ltRent": 0,
-   "ltYears": 0,
-   "name": "Mansarda a Camigliatello · 85 m²",
-   "nights": 75,
-   "notes": "Dall’annuncio: 4º piano · arredato · riscaldamento autonomo · buono stato · terrazzo, giardino comune, caminetto · condominio 30 €/mese · agenzia Gallo Case · Residence La Montanara; pompa di calore, infissi in legno, ripostiglio interno e su terrazzo. Da verificare: ascensore, classe energetica, anno costruzione.",
-   "price": 55000,
-   "rendita": 0,
-   "renewal": 600,
-   "source": "artifact",
-   "sqm": 85,
-   "url": "https://gallocase.com/annunci/mansarda-in-vendita-a-spezzano-della-sila-85mq-ag2-8217/",
-   "zone": "Camigliatello, in vendita a Spezzano della Sila, 85mq AG2-8217"
   },
   {
    "id": "ubgy9n8bhb3n0pfflc3q",
