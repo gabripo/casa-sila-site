@@ -1187,7 +1187,7 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
       if (g && typeof g.village === 'string') {
         const km = num(g.km, NaN);
         box.appendChild(el('span', 'hint', Number.isFinite(km)
-          ? (g.exact ? 'A ' + dist(km) + ' dal centro di ' + g.village + ', in linea d’aria.'
+          ? (g.exact ? 'A ' + dist(km) + ' dal centro di ' + g.village + ', in linea d’aria' + (g.source === 'map' ? ' (dalla mappa dell’annuncio).' : '.')
                      : 'La via è a circa ' + dist(km) + ' dal centro di ' + g.village + ', in linea d’aria (il punto esatto dipende dal numero civico).')
           : (g.address === g.village ? 'Distanza dal centro non nota: l’annuncio non dice la via.' : 'Distanza dal centro non nota: la via non è sulla mappa.')));
       }
