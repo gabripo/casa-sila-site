@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-07T18:04:35Z",
+ "updatedAt": "2026-12-07T18:05:17Z",
  "houses": [
   {
    "id": "dv2bx9vqh1pn88s0hphh",
@@ -101,8 +101,11 @@
    "geo": {
     "village": "Camigliatello Silano",
     "address": "Contrada Federici, Camigliatello Silano",
-    "km": null,
-    "exact": false
+    "km": 1.09,
+    "exact": true,
+    "lat": 39.33972,
+    "lon": 16.4315,
+    "source": "map"
    }
   }
  ]
