@@ -218,7 +218,7 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
       <p id="simple-intro"></p>
     </div>
     <ol class="simple-list" id="simple-list"></ol>
-    <p class="hint">Ogni casa ha un numero: è lo stesso in tutta la pagina. «Visualizzazione completa» mostra il simulatore con mutuo, costi e tutte le ipotesi.</p>
+    <p class="hint">Ogni casa ha un numero, lo stesso in tutta la pagina: la n° 1 è quella che conviene di più rispetto all’ETF, l’ultima quella che conviene di meno. Se cambi valori o ipotesi, i numeri seguono la nuova classifica. «Visualizzazione completa» mostra il simulatore con mutuo, costi e tutte le ipotesi.</p>
   </section>
 
   <section class="sim full-only" aria-label="Simulatore del mutuo">
@@ -416,7 +416,7 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
     <details class="more" id="cmp-legend" open>
       <summary>Cosa vuol dire ogni colonna</summary>
       <dl class="legend-list">
-        <div><dt>N° · Casa</dt><dd>Il numero della casa (lo stesso in tutta la pagina), l’annuncio (il nome apre il link), la zona, le notti l’anno e il prezzo a notte usati nel calcolo, e le note.</dd></div>
+        <div><dt>N° · Casa</dt><dd>Il numero della casa, lo stesso in tutta la pagina: la n° 1 è quella che batte l’ETF di più (o perde di meno) con le ipotesi scelte, e la tabella segue quest’ordine. Poi l’annuncio (il nome apre il link), la zona, le notti l’anno e il prezzo a notte usati nel calcolo, e le note.</dd></div>
         <div><dt>Prezzo</dt><dd>Quanto paghi la casa al venditore: il prezzo dell’annuncio, o il valore che hai messo tu nel simulatore.</dd></div>
         <div><dt>€/m²</dt><dd>Il prezzo diviso per la superficie. In zona gli appartamenti si vendono in media a circa 600–700 €/m².</dd></div>
         <div><dt>Posti letto</dt><dd>Quelli indicati nell’annuncio.</dd></div>
@@ -439,6 +439,11 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
         <h2 id="be-title">Quante notti servono per battere l'ETF</h2>
         <p id="be-intro"></p>
       </div>
+    </div>
+    <div class="chips" role="group" aria-label="Ordina la tabella">
+      <span class="hint" style="align-self:center">Ordina per</span>
+      <button type="button" class="chip" id="be-sort-num" aria-pressed="true">N° (convenienza)</button>
+      <button type="button" class="chip" id="be-sort-nights" aria-pressed="false">Notti per pareggiare</button>
     </div>
     <div class="be-legend" id="be-legend"></div>
     <div class="chart be-chart" id="be-chart"></div>
@@ -478,6 +483,11 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
           </div>
         </div>
       </div>
+    </div>
+    <div class="chips" role="group" aria-label="Ordina la tabella">
+      <span class="hint" style="align-self:center">Ordina per</span>
+      <button type="button" class="chip" id="bid-sort-num" aria-pressed="true">N° (convenienza)</button>
+      <button type="button" class="chip" id="bid-sort-cut" aria-pressed="false">Sconto da trattare</button>
     </div>
     <p class="bid-verdict" id="bid-verdict" aria-live="polite"></p>
     <div class="table-wrap">
@@ -539,8 +549,11 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
   const save = () => { try { localStorage.setItem('sila-sim-v2', JSON.stringify(st)); } catch (e) {} };
 
   const isComplete = h => num(h.price) >= 1000;
-  // every house keeps one number, its place in the shared list, wherever the page shows it
-  const numOf = h => { const i = houses.indexOf(h); return i >= 0 ? i + 1 : null; };
+  // every house has one number wherever the page shows it: n° 1 beats the ETF by the most (or loses by the least),
+  // with the settings the page shows; houses still without a price come last. rank() renumbers after a change.
+  let RANK = new Map();
+  const numOf = h => RANK.get(h.id) || null;
+  const byNum = (a, b) => (numOf(a) || 1e9) - (numOf(b) || 1e9);
   const named = h => (numOf(h) ? numOf(h) + ' · ' : '') + (h.name || 'Annuncio');
   const badge = h => { const n = numOf(h); if (!n) return document.createTextNode(''); const b = document.createElement('span'); b.className = 'no'; b.textContent = n; b.title = 'Casa numero ' + n; return b; };
   const ready = () => houses.filter(isComplete);
@@ -571,10 +584,16 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
     stock: $('stock-num'), growth: $('growth-num'), etftax: $('etftax-num'), cg: $('cg-num'), fam: $('fam-num'), week: $('week-num'), famn: $('famn-num'), varp: $('var-num'),
     ret: $('ret-num'), prog: $('prog-num') };
 
+  function rank() {
+    const gap = new Map(ready().map(h => [h.id, simulate(h, scenarioFor(h)).diff]));
+    const order = ready().slice().sort((a, b) => gap.get(b.id) - gap.get(a.id)).concat(houses.filter(h => !isComplete(h)));
+    RANK = new Map(order.map((h, i) => [h.id, i + 1]));
+  }
   function fillSelect() {
+    rank();
     const sel = els.sel; const cur = currentHouse().id;
     sel.textContent = '';
-    ready().concat([CUSTOM]).forEach(h => { const o = document.createElement('option'); o.value = h.id; o.textContent = h.id === CUSTOM.id ? (h.name || 'Senza nome') : named(h); sel.appendChild(o); });
+    ready().slice().sort(byNum).concat([CUSTOM]).forEach(h => { const o = document.createElement('option'); o.value = h.id; o.textContent = h.id === CUSTOM.id ? (h.name || 'Senza nome') : named(h); sel.appendChild(o); });
     sel.value = cur;
   }
   function loadHouse(h) {
@@ -751,7 +770,7 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
       const down = st.compare === 'cash' ? price : st.compare === 'cap' ? downForCap(h, price, st.cap) : price * ratio;
       const p = params({ price, down, nights: eff(h, 'nights'), adr: eff(h, 'adr') });
       return { h, res: simulate(h, p), beN: breakEven(h, p, 'nights', 0, 365), own: Object.keys(ownDiff(h)).length > 0 || hasCostOwn(h), p };
-    }).sort((a, b) => b.res.diff - a.res.diff);
+    }).sort((a, b) => byNum(a.h, b.h));
     body.textContent = '';
     rows.forEach(({ h, res, beN, own, p }) => {
       const tr = document.createElement('tr'); if (h.id === st.houseId) tr.className = 'active';
@@ -831,7 +850,7 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
   }
   const BE = { series: [], vis: [], xs: [], geo: null, focusN: null };
   function renderBreakEven() {
-    const list = ready().length ? ready() : [currentHouse()];
+    const list = ready().length ? ready().slice().sort(byNum) : [currentHouse()];
     const modeTxt = st.compare === 'cash' ? 'tutte in contanti' : st.compare === 'cap' ? 'contante fino alla soglia di ' + eur(st.cap) : 'anticipo in proporzione al simulatore';
     $('be-intro').textContent = 'Il divario con l’ETF a fine periodo, per ogni numero di notti affittate l’anno. Ogni casa usa il suo prezzo a notte e il finanziamento scelto nel confronto ('
       + modeTxt + '). Sopra lo zero la casa batte l’ETF.';
@@ -879,7 +898,8 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
     const head = $('be-head'); head.textContent = '';
     ['Casa', 'Notti per pareggiare', 'Alla media della zona'].concat(BE_STEPS.map(n => n + ' notti'), ['€ a notte per pareggiare']).forEach(t => { const th = document.createElement('th'); th.scope = 'col'; th.textContent = t; head.appendChild(th); });
     const body = $('be-body'); body.textContent = '';
-    rows.slice().sort((a, b) => (a.beN ?? 999) - (b.beN ?? 999)).forEach(r => {
+    ['num', 'nights'].forEach(k => $('be-sort-' + k).setAttribute('aria-pressed', String((st.beSort || 'num') === k)));
+    rows.slice().sort(st.beSort === 'nights' ? (a, b) => (a.beN ?? 999) - (b.beN ?? 999) : (a, b) => byNum(a.h, b.h)).forEach(r => {
       const tr = document.createElement('tr'); if (r.h.id === st.houseId) tr.className = 'active';
       const c0 = document.createElement('td'); const nm = document.createElement('div');
       if (r.i < BE_MAX_SERIES && BE.series.length > 1) { const k = document.createElement('i'); k.className = 'key'; k.style.color = 'var(--s' + (r.i + 1) + ')'; k.style.marginRight = '8px'; k.style.verticalAlign = 'middle'; nm.appendChild(k); }
@@ -1006,7 +1026,7 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
       + (st.compare !== 'cash' ? ' Con un mutuo, a chi vive all’estero le banche italiane di solito finanziano al massimo il 60% del valore.' : '');
 
     const isCustom = h => h.id === CUSTOM.id;
-    const list = ready().length ? ready() : [currentHouse()];
+    const list = ready().length ? ready().slice().sort(byNum) : [currentHouse()];
     const rows = list.map(h => {
       const ask = isCustom(h) ? st.price : num(h.price);
       const zn = zoneMode ? zoneNightsFor(h) : null; const nn = zn ? zn.nights : n;
@@ -1017,7 +1037,8 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
       return { h, ask, n: nn, zn, base, downAt, atAsk, mp: maxPrice(h, base, downAt, ask) };
     });
     const cut = r => r.mp.none ? Infinity : r.mp.above ? -Infinity : (r.ask - r.mp.price) / r.ask;
-    rows.sort((a, b) => cut(a) - cut(b));
+    ['num', 'cut'].forEach(k => $('bid-sort-' + k).setAttribute('aria-pressed', String((st.bidSort || 'num') === k)));
+    rows.sort(st.bidSort === 'cut' ? (a, b) => cut(a) - cut(b) : (a, b) => byNum(a.h, b.h));
 
     // one-sentence answer
     const v = $('bid-verdict'); v.textContent = zoneMode ? 'Con le notti medie della zona: ' : 'Con ' + n + ' notti l’anno: ';
@@ -1063,6 +1084,9 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
       body.appendChild(tr);
     });
   }
+  [['be', 'num'], ['be', 'nights'], ['bid', 'num'], ['bid', 'cut']].forEach(([t, k]) => $(t + '-sort-' + k).addEventListener('click', () => {
+    st[t + 'Sort'] = k; save(); if (t === 'be') renderBreakEven(); else renderBid();
+  }));
   const setBid = v => { st.fixNights = Math.max(0, Math.min(365, Math.round(num(v, 80)))); st.bidMode = 'fixed'; save(); renderBid(); };
   $('bid-zone').addEventListener('click', () => { st.bidMode = 'zone'; save(); renderBid(); });
   $('bid-fixed').addEventListener('click', () => { st.bidMode = 'fixed'; save(); renderBid(); });
@@ -1128,10 +1152,10 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
       const p = scenarioFor(h); const res = simulate(h, p);
       return { h, p, res, beN: breakEven(h, p, 'nights', 0, 365), zn: zoneNightsFor(h), mp: maxPrice(h, params({ nights: p.nights, adr: p.adr }), downRule(h), p.price),
         own: Object.keys(ownDiff(h)).length > 0 || hasCostOwn(h) };
-    }).sort((a, b) => b.res.diff - a.res.diff);
+    }).sort((a, b) => byNum(a.h, b.h));
     const years = rows.length ? rows[0].res.horizon : Math.max(10, st.years);
     $('simple-intro').textContent = 'Per ogni casa una sola domanda: comprarla e affittarla ai turisti rende più che mettere gli stessi soldi in un ETF azionario globale? '
-      + 'I conti sono a ' + years + ' anni, ' + modeTxt + ', con le notti e il prezzo a notte di ogni casa. In alto la casa che conviene di più.';
+      + 'I conti sono a ' + years + ' anni, ' + modeTxt + ', con le notti e il prezzo a notte di ogni casa. Le case sono numerate dalla più conveniente.';
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
     const nameBox = h => {
       const box = el('div', 's-name');
@@ -1176,7 +1200,7 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
     if (!houses.length) list.appendChild(el('li', 'empty', loading ? 'Caricamento delle case…' : 'Ancora nessuna casa: proponine una con il modulo qui sotto.'));
   }
 
-  function renderAll() { renderSim(); renderCosts(); renderCompare(); renderBreakEven(); renderBid(); renderShare(); renderSimple(); }
+  function renderAll() { rank(); renderSim(); renderCosts(); renderCompare(); renderBreakEven(); renderBid(); renderShare(); renderSimple(); }
 
   // ---------- input wiring ----------
   const onChange = (fn) => () => { fn(); remember(); st.touched = true; syncInputs(); save(); renderAll(); };
@@ -1196,7 +1220,7 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
   [['stock', 'stockRet'], ['growth', 'growth'], ['etftax', 'etfTax'], ['cg', 'cgTax'], ['fam', 'famWeeks'], ['week', 'weekValue'], ['famn', 'famNights'], ['varp', 'varPct'], ['ret', 'taxReturn'], ['prog', 'chProg']].forEach(([k, key]) =>
     els[k].addEventListener('change', onChange(() => { st[key] = num(els[k].value, BASE[key]); })));
   $('reset-btn').addEventListener('click', onChange(() => { Object.assign(st, BASE); const h = currentHouse(); st.adr = num(h.adr, 100); st.nights = num(h.nights, 60); }));
-  ['cap', 'cash', 'loan'].forEach(m => $('cmp-' + m).addEventListener('click', () => { st.compare = m; save(); renderCompare(); renderBreakEven(); renderBid(); }));
+  ['cap', 'cash', 'loan'].forEach(m => $('cmp-' + m).addEventListener('click', () => { st.compare = m; save(); fillSelect(); renderAll(); }));
   $('own-reset').addEventListener('click', () => { onChange(() => { delete st.per[currentHouse().id]; syncFromHouse(); })(); els.sel.focus(); });
 
   // ---------- first frame ----------
