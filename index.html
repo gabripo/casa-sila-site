@@ -525,7 +525,7 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
         <button type="button" id="p-mail" hidden>Invia per email</button>
         <span class="status" id="p-status" role="status" aria-live="polite"></span>
       </div>
-      <p class="hint" id="p-hint">Con Telegram si apre la chat con il bot della pagina: premi «Avvia» e la proposta parte. Con l'email si apre la tua posta con il messaggio già scritto. Vanno bene i link di immobiliare.it, idealista, casa.it e subito.it. Per correggere una casa già nel confronto (valore, notti, € a notte, costi) cambia i valori nel simulatore e premi «Proponi per tutti»; per toglierla, «Proponi di togliere» nella tabella.</p>
+      <p class="hint" id="p-hint">Con Telegram si apre la chat con il bot della pagina: premi «Avvia» e la proposta parte. Con l'email si apre la tua posta con il messaggio già scritto. Vanno bene i link di immobiliare.it, idealista, casa.it e subito.it. Per correggere una casa già nel confronto (valore, notti, € a notte, costi) cambia i valori nel simulatore e premi «Proponi per tutti»; per toglierla, «Proponi di togliere» nella tabella; per mandarla a chi segue il bot su Telegram, «📣 Condividi».</p>
     </form>
   </section>
 
@@ -676,6 +676,12 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
     if (!confirm('Proporre di togliere «' + named(h) + '» dal confronto per tutti? Chi gestisce la pagina deve approvare.')) return;
     window.open('https://t.me/' + bot + '?start=x_' + h.id, '_blank', 'noopener');
   }
+  function shareHouse(h) {
+    const bot = shareBot();
+    if (!bot || !/^[a-z0-9_]{3,40}$/.test(h.id)) return;
+    if (!confirm('Mandare «' + named(h) + '» a tutti quelli che seguono il bot su Telegram? Si apre Telegram: premi «Avvia», poi conferma nel bot (se non gestisci tu la pagina, decide chi la gestisce).')) return;
+    window.open('https://t.me/' + bot + '?start=s_' + h.id, '_blank', 'noopener');
+  }
   function renderShare() {
     const bot = shareBot(), ks = Object.keys(editChanges(currentHouse()));
     $('own-share').hidden = !(bot && ks.some(k => OWN_KEYS.includes(k)));
@@ -822,6 +828,9 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
       bSim.addEventListener('click', () => { loadHouse(h); st.touched = true; save(); fillSelect(); syncInputs(); renderAll(); window.scrollTo({ top: 0, behavior: smooth() }); });
       acts.appendChild(bSim);
       if (shareBot()) {
+        const bShare = document.createElement('button'); bShare.type = 'button'; bShare.textContent = '📣 Condividi';
+        bShare.title = 'Manda questa casa, con i conti, a chi segue il bot su Telegram';
+        bShare.addEventListener('click', () => shareHouse(h)); acts.appendChild(bShare);
         const bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'danger'; bDel.textContent = 'Proponi di togliere';
         bDel.addEventListener('click', () => proposeRemoval(h)); acts.appendChild(bDel);
       }
