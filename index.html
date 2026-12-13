@@ -522,10 +522,9 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
       </div>
       <div class="form-actions">
         <button type="submit" class="primary" id="p-tg" hidden>Invia su Telegram</button>
-        <button type="button" id="p-mail" hidden>Invia per email</button>
         <span class="status" id="p-status" role="status" aria-live="polite"></span>
       </div>
-      <p class="hint" id="p-hint">Con Telegram si apre la chat con il bot della pagina: premi «Avvia» e la proposta parte. Con l'email si apre la tua posta con il messaggio già scritto. Vanno bene i link di immobiliare.it, idealista, casa.it e subito.it. Per correggere una casa già nel confronto (valore, notti, € a notte, costi) cambia i valori nel simulatore e premi «Proponi per tutti»; per toglierla, «Proponi di togliere» nella tabella; per mandarla a chi segue il bot su Telegram, «📣 Condividi».</p>
+      <p class="hint" id="p-hint">Con Telegram si apre la chat con il bot della pagina: premi «Avvia» e la proposta parte. Vanno bene i link di immobiliare.it, idealista, casa.it e subito.it. Per correggere una casa già nel confronto (valore, notti, € a notte, costi) cambia i valori nel simulatore e premi «Proponi per tutti»; per toglierla, «Proponi di togliere» nella tabella; per mandarla a chi segue il bot su Telegram, «📣 Condividi».</p>
     </form>
   </section>
 
@@ -1317,7 +1316,7 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
     }
   })();
 
-  // ---------- proposals: the link goes to the page's Telegram bot (or by email); whoever runs the page decides ----------
+  // ---------- proposals: the link goes to the page's Telegram bot; whoever runs the page decides ----------
   // Known sites travel as a short code in the Telegram start parameter (max 64 characters: letters, digits, _ and -).
   const PROPOSAL_SITES = [
     { code: 'imm', re: /^https:\/\/(?:www\.)?immobiliare\.it\/annunci\/(\d{5,12})(?:[/?#]|$)/i },
@@ -1326,13 +1325,11 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
   ];
   const proposalCode = url => { for (const p of PROPOSAL_SITES) { const m = url.match(p.re); if (m) return p.code + '_' + m[1]; } return null; };
   const validBot = () => typeof site.telegramBot === 'string' && /^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(site.telegramBot) ? site.telegramBot : null;
-  const validMail = () => typeof site.proposalEmail === 'string' && /^[^@\s"<>]+@[^@\s"<>]+\.[a-z]{2,}$/i.test(site.proposalEmail) ? site.proposalEmail : null;
   const pSay = t => { $('p-status').textContent = t; };
   function setupProposals() {
-    const bot = validBot(), mail = validMail();
-    $('p-tg').hidden = !bot; $('p-mail').hidden = !mail;
-    if (!bot && mail) $('p-mail').className = 'primary';
-    if (!bot && !mail) { $('p-intro').textContent = 'Le proposte non sono ancora attive: torna a trovarci.'; $('p-url').disabled = true; $('p-hint').hidden = true; }
+    const bot = validBot();
+    $('p-tg').hidden = !bot;
+    if (!bot) { $('p-intro').textContent = 'Le proposte non sono ancora attive: torna a trovarci.'; $('p-url').disabled = true; $('p-hint').hidden = true; }
   }
   function proposalUrl() {
     const url = $('p-url').value.trim();
@@ -1347,13 +1344,7 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
     pSay(code ? 'Si apre Telegram: premi «Avvia» e la proposta parte. Nella chat puoi aggiungere una nota.'
       : 'Si apre Telegram: premi «Avvia», poi incolla il link nella chat (l’ho copiato io).');
   }
-  $('p-form').addEventListener('submit', e => { e.preventDefault(); if (validBot()) sendTelegram(); else if (validMail()) $('p-mail').click(); });
-  $('p-mail').addEventListener('click', () => {
-    const url = proposalUrl(), mail = validMail(); if (!url || !mail) return;
-    location.href = 'mailto:' + mail + '?subject=' + encodeURIComponent('Proposta casa: ' + url)
-      + '&body=' + encodeURIComponent(url + '\n\nPerché mi piace (facoltativo):\n');
-    pSay('Si apre la tua posta con il messaggio già scritto: controlla e premi Invia.');
-  });
+  $('p-form').addEventListener('submit', e => { e.preventDefault(); if (validBot()) sendTelegram(); });
 })();
 </script>
 </body>
