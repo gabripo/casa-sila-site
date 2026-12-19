@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-19T08:06:10Z",
+ "updatedAt": "2026-12-19T15:03:24Z",
  "houses": [
   {
    "id": "ubgy9n8bhb3n0pfflc3q",
@@ -36,41 +36,6 @@
     "lon": 16.44304,
     "source": "street"
    }
-  },
-  {
-   "id": "galag2_4629",
-   "name": "Mansarda a Camigliatello · 72 m²",
-   "url": "https://gallocase.com/annunci/mansarda-in-vendita-a-spezzano-della-sila-72mq-ag2-4629/",
-   "zone": "Camigliatello, Mansarda in vendita a Spezzano della Sila, 72mq AG2-4629",
-   "price": 39000,
-   "sqm": 72,
-   "bedrooms": 3,
-   "beds": 0,
-   "baths": 1,
-   "adr": 145,
-   "nights": 75,
-   "rendita": 0,
-   "agencyPct": 3,
-   "fixedCosts": 1300,
-   "furnish": 2000,
-   "renewal": 600,
-   "cedolare": 21,
-   "ltYears": 0,
-   "ltRent": 0,
-   "notes": "Dall’annuncio: 3º piano · classe energetica va - in fase di valutazione",
-   "estimated": true,
-   "incomplete": false,
-   "geo": {
-    "village": "Camigliatello Silano",
-    "address": "Camigliatello Silano",
-    "km": 1.17,
-    "exact": true,
-    "lat": 39.34314,
-    "lon": 16.45688,
-    "source": "map"
-   },
-   "createdAt": "2026-12-13T12:56:18Z",
-   "source": "link"
   },
   {
    "id": "nuc51291f3af1",
