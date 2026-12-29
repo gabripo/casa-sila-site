@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-19T15:04:36Z",
+ "updatedAt": "2026-12-29T14:30:18Z",
  "houses": [
   {
    "id": "ubgy9n8bhb3n0pfflc3q",
@@ -71,6 +71,33 @@
    "id": "galag2_8740",
    "createdAt": "2026-12-19T08:06:10Z",
    "source": "link"
+  },
+  {
+   "name": "Annuncio immobiliare 136002719",
+   "url": "https://www.immobiliare.it/annunci/136002719/",
+   "zone": "",
+   "price": 0,
+   "sqm": 0,
+   "bedrooms": 0,
+   "beds": 0,
+   "baths": 0,
+   "adr": 100,
+   "nights": 60,
+   "rendita": 0,
+   "agencyPct": 3,
+   "fixedCosts": 1300,
+   "furnish": 2000,
+   "renewal": 600,
+   "cedolare": 21,
+   "ltYears": 0,
+   "ltRent": 0,
+   "notes": "",
+   "estimated": true,
+   "incomplete": true,
+   "id": "imm136002719",
+   "createdAt": "2026-12-29T14:30:17Z",
+   "source": "proposal",
+   "proposedBy": "Angela"
   }
  ]
 }
