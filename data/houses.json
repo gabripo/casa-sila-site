@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-29T14:30:18Z",
+ "updatedAt": "2026-12-29T15:01:26Z",
  "houses": [
   {
    "id": "ubgy9n8bhb3n0pfflc3q",
@@ -73,16 +73,16 @@
    "source": "link"
   },
   {
-   "name": "Annuncio immobiliare 136002719",
+   "name": "Bilocale a Camigliatello · 50 m²",
    "url": "https://www.immobiliare.it/annunci/136002719/",
-   "zone": "",
-   "price": 0,
-   "sqm": 0,
-   "bedrooms": 0,
+   "zone": "Camigliatello",
+   "price": 67000,
+   "sqm": 50,
+   "bedrooms": 1,
    "beds": 0,
    "baths": 0,
    "adr": 100,
-   "nights": 60,
+   "nights": 85,
    "rendita": 0,
    "agencyPct": 3,
    "fixedCosts": 1300,
@@ -93,10 +93,16 @@
    "ltRent": 0,
    "notes": "",
    "estimated": true,
-   "incomplete": true,
+   "incomplete": false,
    "id": "imm136002719",
+   "geo": {
+    "village": "Camigliatello Silano",
+    "address": "Camigliatello Silano",
+    "km": null,
+    "exact": false
+   },
    "createdAt": "2026-12-29T14:30:17Z",
-   "source": "proposal",
+   "source": "link",
    "proposedBy": "Angela"
   }
  ]
