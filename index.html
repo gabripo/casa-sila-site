@@ -1319,7 +1319,7 @@ footer { color: var(--muted); font-size: .85rem; display: grid; gap: 6px; max-wi
   // ---------- proposals: the link goes to the page's Telegram bot; whoever runs the page decides ----------
   // Known sites travel as a short code in the Telegram start parameter (max 64 characters: letters, digits, _ and -).
   const PROPOSAL_SITES = [
-    { code: 'imm', re: /^https:\/\/(?:www\.)?immobiliare\.it\/annunci\/(\d{5,12})(?:[/?#]|$)/i },
+    { code: 'imm', re: /^https:\/\/(?:www\.)?immobiliare\.it\/(?:[a-z]{2}\/)?annunci\/(\d{5,12})(?:[/?#]|$)/i },
     { code: 'ide', re: /^https:\/\/(?:www\.)?idealista\.it\/immobile\/(\d{5,12})(?:[/?#]|$)/i },
     { code: 'cas', re: /^https:\/\/(?:www\.)?casa\.it\/immobili\/(\d{5,12})(?:[/?#]|$)/i },
   ];
